@@ -1,0 +1,19 @@
+{
+  "name": "Centro de Comando Personal",
+  "short_name": "Comando",
+  "description": "Tracker personal local-first: IA, CRM Musical y Maestría.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

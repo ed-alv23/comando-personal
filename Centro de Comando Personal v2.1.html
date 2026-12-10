@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Centro de Comando Personal v2.1</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES (DARK MODE, TOUCH-FIRST >= 44px)
+       ========================================================================== */
+    :root {
+      --bg-main: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-surface-elevated: #263449;
+      --bg-input: #0B1220;
+      --border-subtle: #334155;
+      --border-strong: #475569;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent: #38BDF8;
+      --accent-hover: #0EA5E9;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --purple: #A78BFA;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --touch-min: 44px;
+      --topbar-h: 60px;
+      --bottomnav-h: 68px;
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:active { opacity: 0.8; }
+
+    /* ==========================================================================
+       2. LAYOUT SHELL & ORIENTATION ADAPTATION (PORTRAIT vs LANDSCAPE)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    .persistence-banner {
+      background: var(--warning-soft);
+      border-bottom: 1px solid var(--warning);
+      color: #FDE68A;
+      padding: 8px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0EA5E9, #6366F1);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .nav-landscape {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      min-height: var(--touch-min);
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      min-width: var(--touch-min);
+      min-height: var(--touch-min);
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .icon-btn:active { background: var(--bg-surface-elevated); }
+    .icon-btn.warn-highlight {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      color: #FDE68A;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .bottom-nav { display: none; }
+
+    /* Portrait Mode */
+    @media (orientation: portrait) {
+      .nav-landscape { display: none; }
+      .hide-portrait { display: none; }
+      .main-content {
+        padding: 12px 12px calc(var(--bottomnav-h) + 22px) 12px;
+      }
+      .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        height: var(--bottomnav-h);
+        background: rgba(15, 23, 42, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-subtle);
+        padding: 4px 8px env(safe-area-inset-bottom);
+        justify-content: space-around;
+        align-items: center;
+      }
+      .bottom-nav .nav-btn {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        font-size: 12px;
+        padding: 4px;
+        min-height: 52px;
+      }
+      .kanban-board, .crm-pipeline {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding-bottom: 12px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .kanban-col {
+        flex: 0 0 88vw;
+        max-width: 460px;
+        scroll-snap-align: start;
+      }
+      .column-jump-pills { display: flex; }
+      .modal-card {
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+      }
+      .wide-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* Landscape Mode */
+    @media (orientation: landscape) {
+      .column-jump-pills { display: none; }
+      .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(240px, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      .crm-pipeline {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        align-items: start;
+      }
+      .kanban-col {
+        max-height: calc(100dvh - 250px);
+        display: flex;
+        flex-direction: column;
+      }
+      .kanban-col-body {
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+      .modal-card {
+        width: 92vw;
+        max-width: 720px;
+        max-height: min(92dvh, 880px);
+        border-radius: var(--radius-lg);
+      }
+      .wide-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 14px;
+      }
+    }
+
+    /* ==========================================================================
+       3. COMMON UI COMPONENTS
+       ========================================================================== */
+    .btn {
+      min-height: var(--touch-min);
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #082F49; }
+    .btn-primary:active { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary); }
+    .btn-secondary:active { background: var(--bg-surface-elevated); }
+    .btn-success { background: var(--success-soft); border-color: var(--success); color: #6EE7B7; }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: #FCA5A5; }
+    .btn-sm { min-height: 38px; padding: 0 12px; font-size: 13px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: var(--touch-min);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+    .textarea.mono { font-family: var(--font-mono); font-size: 13px; }
+
+    .module-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-row .grow { flex: 1; min-width: 180px; }
+
+    .pill-bar {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pill {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .column-jump-pills {
+      overflow-x: auto;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 4px;
+    }
+
+    /* Dynamic Searchable Combobox (Module 1) */
+    .combobox-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+    .combobox-field {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .combobox-field:focus-within { border-color: var(--accent); }
+    .combobox-input {
+      flex: 1;
+      min-height: var(--touch-min);
+      background: transparent;
+      border: none;
+      padding: 0 12px;
+      outline: none;
+      color: var(--text-primary);
+    }
+    .combobox-btn {
+      min-width: 40px;
+      min-height: var(--touch-min);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .combobox-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .combobox-item {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--bg-input);
+      border: 1px solid transparent;
+    }
+    .combobox-item:active { border-color: var(--accent); background: var(--bg-surface-elevated); }
+    .combobox-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 6px 8px 2px 8px;
+    }
+
+    /* Filter Status Bar (CRM) */
+    .filter-status-bar {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Kanban Columns & Cards */
+    .kanban-col {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+    }
+    .kanban-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 10px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .col-count {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+    }
+    .kanban-col-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-surface-elevated);
+      color: #CBD5E1;
+      border: 1px solid var(--border-subtle);
+    }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(56,189,248,0.35); }
+    .tag-danger { background: var(--danger-soft); color: #FCA5A5; border-color: rgba(239,68,68,0.45); }
+    .tag-warning { background: var(--warning-soft); color: #FDE68A; border-color: rgba(245,158,11,0.45); }
+    .tag-success { background: var(--success-soft); color: #6EE7B7; border-color: rgba(16,185,129,0.45); }
+    .tag-purple { background: var(--purple-soft); color: #DDD6FE; border-color: rgba(167,139,250,0.45); }
+
+    .card-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .card-controls .select {
+      min-height: 40px;
+      padding: 4px 8px;
+      font-size: 13px;
+      flex: 1;
+    }
+    .move-btn {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* KPI Bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); }
+    .kpi-value { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .kpi-card.alert { border-color: var(--warning); background: var(--warning-soft); }
+
+    /* Table View */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+    }
+    th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Maestría */
+    .upcoming-widget {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .upcoming-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .deliverable-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+    .deliverable-row.urg-red { border-left-color: var(--danger); }
+    .deliverable-row.urg-amber { border-left-color: var(--warning); }
+    .deliverable-row.urg-green { border-left-color: var(--success); }
+    .deliverable-row.completed { opacity: 0.55; }
+    .deliverable-row.completed .deliv-name { text-decoration: line-through; }
+
+    .touch-check {
+      width: 26px;
+      height: 26px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .accordion-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-weight: 700;
+      background: var(--bg-surface-elevated);
+    }
+    .accordion-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .accordion-body.collapsed { display: none; }
+
+    .module-block {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.5);
+      overflow: hidden;
+    }
+    .module-block-header {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .week-block { border-top: 1px solid var(--border-subtle); padding: 10px 12px; }
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .progress-bar {
+      width: 110px;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.2s ease; }
+
+    /* ==========================================================================
+       4. MODALS & NOTIFICATIONS DRAWER
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .modal-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    /* Interactive Notification Panel */
+    .notif-panel {
+      position: fixed;
+      top: calc(var(--topbar-h) + 6px);
+      right: 12px;
+      width: min(440px, calc(100vw - 24px));
+      max-height: 78dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .notif-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .notif-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notif-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    /* Toast Stack */
+    .toast-container {
+      position: fixed;
+      bottom: calc(var(--bottomnav-h) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(440px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+    @media (orientation: landscape) { .toast-container { bottom: 18px; } }
+    .toast {
+      pointer-events: auto;
+      background: #0B1220;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.warning { border-left: 4px solid var(--warning); }
+    .toast.danger { border-left: 4px solid var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistence Banner -->
+    <div id="persistenceBanner" class="persistence-banner hidden">
+      <span id="persistenceBannerText"></span>
+      <button class="btn btn-sm btn-secondary" id="dismissBannerBtn">Entendido</button>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <span>Centro de Comando</span>
+          <span class="hide-portrait" style="color:var(--text-secondary);font-weight:400;font-size:13px;"> · v2.1</span>
+        </div>
+      </div>
+
+      <!-- Landscape Navigation -->
+      <nav class="nav-landscape" aria-label="Navegación principal">
+        <button class="nav-btn active" data-tab="ai">🤖 IA & Proyectos</button>
+        <button class="nav-btn" data-tab="crm">🎵 CRM Musical</button>
+        <button class="nav-btn" data-tab="masters">🎓 Maestría</button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="topbar-actions">
+        <button class="icon-btn" id="calendarBtn" title="Google Calendar (.ics)" aria-label="Google Calendar">
+          📅 <span class="hide-portrait">Calendar (.ics)</span>
+        </button>
+        <button class="icon-btn" id="notifBtn" title="Centro de Notificaciones" aria-label="Notificaciones">
+          🔔 <span id="notifBadge" class="badge-count hidden">0</span>
+        </button>
+        <button class="icon-btn" id="backupBtn" title="Respaldo e Importación JSON" aria-label="Respaldo JSON">
+          💾 <span class="hide-portrait">Backup</span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="Configuración" aria-label="Configuración">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main id="mainContent" class="main-content"></main>
+
+    <!-- Portrait Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+      <button class="nav-btn active" data-tab="ai"><span>🤖</span><span>IA & Proy.</span></button>
+      <button class="nav-btn" data-tab="crm"><span>🎵</span><span>CRM</span></button>
+      <button class="nav-btn" data-tab="masters"><span>🎓</span><span>Maestría</span></button>
+    </nav>
+  </div>
+
+  <!-- Interactive Notification Panel -->
+  <aside id="notifPanel" class="notif-panel hidden" aria-label="Alertas activas">
+    <div class="modal-topbar">
+      <h3 class="modal-title">🔔 Notificaciones</h3>
+      <div class="modal-actions">
+        <button class="btn btn-sm btn-secondary" id="clearAllNotifBtn">Limpiar todo</button>
+        <button class="btn btn-sm btn-secondary" id="closeNotifBtn">Cerrar</button>
+      </div>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+    <div id="notifFooter" class="hidden" style="padding:8px 12px;border-top:1px solid var(--border-subtle);background:var(--bg-surface-elevated);text-align:center;">
+      <button class="btn btn-sm btn-secondary" id="restoreDismissedBtn" style="width:100%;"></button>
+    </div>
+  </aside>
+
+  <!-- Generic Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* ==========================================================================
+       1. ISO 3166-1 COUNTRIES IN SPANISH (ALPHABETICAL)
+       ========================================================================== */
+    const ISO_COUNTRIES = [
+      'Afganistán', 'Albania', 'Alemania', 'Andorra', 'Angola', 'Antigua y Barbuda', 'Arabia Saudita',
+      'Argelia', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaiyán', 'Bahamas', 'Bangladés',
+      'Barbados', 'Baréin', 'Bélgica', 'Belice', 'Benín', 'Bielorrusia', 'Birmania (Myanmar)', 'Bolivia',
+      'Bosnia y Herzegovina', 'Botsuana', 'Brasil', 'Brunéi', 'Bulgaria', 'Burkina Faso', 'Burundi',
+      'Bután', 'Cabo Verde', 'Camboya', 'Camerún', 'Canadá', 'Catar', 'Chad', 'Chile', 'China', 'Chipre',
+      'Ciudad del Vaticano', 'Colombia', 'Comoras', 'Corea del Norte', 'Corea del Sur', 'Costa de Marfil',
+      'Costa Rica', 'Croacia', 'Cuba', 'Dinamarca', 'Dominica', 'Ecuador', 'Egipto', 'El Salvador',
+      'Emiratos Árabes Unidos', 'Eritrea', 'Eslovaquia', 'Eslovenia', 'España', 'Estados Unidos',
+      'Estonia', 'Esuatini', 'Etiopía', 'Filipinas', 'Finlandia', 'Fiyi', 'Francia', 'Gabón', 'Gambia',
+      'Georgia', 'Ghana', 'Granada', 'Grecia', 'Guatemala', 'Guinea', 'Guinea-Bisáu', 'Guinea Ecuatorial',
+      'Guyana', 'Haití', 'Honduras', 'Hong Kong', 'Hungría', 'India', 'Indonesia', 'Irak', 'Irán',
+      'Irlanda', 'Islandia', 'Islas Marshall', 'Islas Salomón', 'Israel', 'Italia', 'Jamaica', 'Japón',
+      'Jordania', 'Kazajistán', 'Kenia', 'Kirguistán', 'Kiribati', 'Kosovo', 'Kuwait', 'Laos', 'Lesoto',
+      'Letonia', 'Líbano', 'Liberia', 'Libia', 'Liechtenstein', 'Lituania', 'Luxemburgo', 'Macedonia del Norte',
+      'Madagascar', 'Malasia', 'Malaui', 'Maldivas', 'Malí', 'Malta', 'Marruecos', 'Mauricio', 'Mauritania',
+      'México', 'Micronesia', 'Moldavia', 'Mónaco', 'Mongolia', 'Montenegro', 'Mozambique', 'Namibia',
+      'Nauru', 'Nepal', 'Nicaragua', 'Níger', 'Nigeria', 'Noruega', 'Nueva Zelanda', 'Omán', 'Países Bajos',
+      'Pakistán', 'Palaos', 'Palestina', 'Panamá', 'Papúa Nueva Guinea', 'Paraguay', 'Perú', 'Polonia',
+      'Portugal', 'Puerto Rico', 'Reino Unido', 'República Centroafricana', 'República Checa',
+      'República del Congo', 'República Democrática del Congo', 'República Dominicana', 'Ruanda',
+      'Rumania', 'Rusia', 'Samoa', 'San Cristóbal y Nieves', 'San Marino', 'San Vicente y las Granadinas',
+      'Santa Lucía', 'Santo Tomé y Príncipe', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leona', 'Singapur',
+      'Siria', 'Somalia', 'Sri Lanka', 'Sudáfrica', 'Sudán', 'Sudán del Sur', 'Suecia', 'Suiza', 'Surinam',
+      'Tailandia', 'Taiwán', 'Tanzania', 'Tayikistán', 'Timor Oriental', 'Togo', 'Tonga', 'Trinidad y Tobago',
+      'Túnez', 'Turkmenistán', 'Turquía', 'Tuvalu', 'Ucrania', 'Uganda', 'Uruguay', 'Uzbekistán', 'Vanuatu',
+      'Venezuela', 'Vietnam', 'Yemen', 'Yibuti', 'Zambia', 'Zimbabue'
+    ];
+
+    /* ==========================================================================
+       2. UTILITIES: IDs, LOCAL DATES, XSS ESCAPING, URL VALIDATION, CLIPBOARD
+       ========================================================================== */
+    function generateId() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+      } catch (_) {}
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function todayLocalStr() {
+      return formatLocalDate(new Date());
+    }
+
+    function parseLocalDate(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysToLocalDate(dateStr, days) {
+      const d = parseLocalDate(dateStr);
+      if (!d) return null;
+      d.setDate(d.getDate() + days);
+      return formatLocalDate(d);
+    }
+
+    function daysFromToday(dateStr) {
+      const target = parseLocalDate(dateStr);
+      if (!target) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target.getTime() - today.getTime()) / 86400000);
+    }
+
+    function daysSince(dateStr) {
+      const diff = daysFromToday(dateStr);
+      return diff === null ? null : -diff;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isValidHttpUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      if (!text) return false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==========================================================================
+       3. CONSTANTS & IN-MEMORY STATE MIRROR
+       ========================================================================== */
+    const DB_NAME = 'PersonalCommandCenterDB';
+    const DB_VERSION = 1;
+    const APP_VERSION = '2.1.0';
+    const STORES = [
+      'ai_projects_tasks',
+      'music_contacts',
+      'music_pitches',
+      'masters_deliverables',
+      'app_settings'
+    ];
+
+    const AI_COLUMNS = [
+      { id: 'backlog', label: 'Backlog / Ideas' },
+      { id: 'in_progress', label: 'En Desarrollo' },
+      { id: 'testing', label: 'Testing / Pulido' },
+      { id: 'done', label: 'Completado' }
+    ];
+
+    const DEFAULT_AI_TAGS = [
+      'Videojuegos', 'Godot 4', 'Blender 3D', 'Web / HTML',
+      'Edición de Video', 'IA / Prompts', 'Audio / SFX', 'UI'
+    ];
+
+    const CRM_STAGES = [
+      'Prospecto', 'Contactado', 'En Conversación', 'Feedback', 'Cierre'
+    ];
+
+    const CRM_OUTCOMES = [
+      'Firmado', 'Tocado en Set / Radio', 'Rechazado', 'Sin Respuesta'
+    ];
+
+    const state = {
+      db: null,
+      dbAvailable: false,
+      activeTab: 'ai',
+
+      aiTasks: [],
+      musicContacts: [],
+      musicPitches: [],
+      mastersDeliverables: [],
+      settings: {
+        activeMasterName: 'Mi Maestría',
+        mastersCatalog: { courses: [] },
+        aiProjects: [],
+        aiTags: [...DEFAULT_AI_TAGS],
+        lastBackupAt: null,
+        notificationsConfig: { enabled: true, osEnabled: false, lastNotifiedMap: {}, dismissedIds: [] },
+        calendarExportedIds: {}
+      },
+
+      ui: {
+        activeAiProjectId: 'all',
+        aiSearch: '',
+        aiSelectedTaskId: null,
+        aiDropdownOpen: false,
+        aiFilterTags: [],
+
+        crmView: 'pipeline', // 'pipeline' | 'wide' | 'directory'
+        crmSearch: '',
+        crmFilterType: 'all',
+        crmFilterCountry: 'all',
+        crmFilterStage: 'all',
+        crmFilterFollowUp: false,
+
+        collapsedCourses: {},
+        collapsedModules: {}
+      },
+
+      pendingDeletes: new Map()
+    };
+
+    /* ==========================================================================
+       4. INDEXEDDB LAYER
+       ========================================================================== */
+    function initDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          showPersistenceWarning('Tu navegador no soporta IndexedDB. Trabajando en memoria.');
+          return resolve(false);
+        }
+
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('ai_projects_tasks')) {
+              const s = db.createObjectStore('ai_projects_tasks', { keyPath: 'id' });
+              s.createIndex('projectId', 'projectId', { unique: false });
+              s.createIndex('status', 'status', { unique: false });
+              s.createIndex('tags', 'tags', { unique: false, multiEntry: true });
+              s.createIndex('updatedAt', 'updatedAt', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('music_contacts')) {
+              const s = db.createObjectStore('music_contacts', { keyPath: 'id' });
+              s.createIndex('entityType', 'entityType', { unique: false });
+              s.createIndex('country', 'country', { unique: false });
+              s.createIndex('organization', 'organization', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('music_pitches')) {
+              const s = db.createObjectStore('music_pitches', { keyPath: 'id' });
+              s.createIndex('contactId', 'contactId', { unique: false });
+              s.createIndex('stage', 'stage', { unique: false });
+              s.createIndex('contactDate', 'contactDate', { unique: false });
+              s.createIndex('outcome', 'outcome', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('masters_deliverables')) {
+              const s = db.createObjectStore('masters_deliverables', { keyPath: 'id' });
+              s.createIndex('courseId', 'courseId', { unique: false });
+              s.createIndex('moduleId', 'moduleId', { unique: false });
+              s.createIndex('dueDate', 'dueDate', { unique: false });
+              s.createIndex('completed', 'completed', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('app_settings')) {
+              db.createObjectStore('app_settings', { keyPath: 'key' });
+            }
+          };
+
+          req.onsuccess = (e) => {
+            state.db = e.target.result;
+            state.dbAvailable = true;
+            if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+              showPersistenceWarning('Modo local (file://): IndexedDB activo. Exporta tu Backup JSON periódicamente.');
+            }
+            resolve(true);
+          };
+
+          req.onerror = () => {
+            showPersistenceWarning('IndexedDB restringido en este entorno. Usando memoria temporal; exporta JSON antes de cerrar.');
+            resolve(false);
+          };
+        } catch (_) {
+          showPersistenceWarning('No se pudo inicializar IndexedDB. Usando memoria temporal.');
+          resolve(false);
+        }
+      });
+    }
+
+    function showPersistenceWarning(msg) {
+      document.getElementById('persistenceBannerText').textContent = msg;
+      document.getElementById('persistenceBanner').classList.remove('hidden');
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve) => {
+        if (!state.dbAvailable || !state.db) return resolve([]);
+        try {
+          const tx = state.db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve) => {
+        if (!state.dbAvailable || !state.db) return resolve(false);
+        try {
+          const tx = state.db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(item);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => { showToast('Error al guardar en IndexedDB.', 'warning'); resolve(false); };
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve) => {
+        if (!state.dbAvailable || !state.db) return resolve(false);
+        try {
+          const tx = state.db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function saveSetting(key, value) {
+      state.settings[key] = value;
+      await dbPut('app_settings', { key, value, updatedAt: nowISO() });
+      updateBackupIndicator();
+    }
+
+    async function loadAllData() {
+      const [tasks, contacts, pitches, deliverables, settingsArr] = await Promise.all([
+        dbGetAll('ai_projects_tasks'),
+        dbGetAll('music_contacts'),
+        dbGetAll('music_pitches'),
+        dbGetAll('masters_deliverables'),
+        dbGetAll('app_settings')
+      ]);
+
+      state.aiTasks = tasks;
+      state.musicContacts = contacts;
+      state.musicPitches = pitches;
+      state.mastersDeliverables = deliverables;
+
+      const sMap = {};
+      settingsArr.forEach((s) => { sMap[s.key] = s.value; });
+
+      state.settings.activeMasterName = sMap.activeMasterName || 'Mi Maestría';
+      state.settings.mastersCatalog = sMap.mastersCatalog || { courses: [] };
+      state.settings.aiProjects = Array.isArray(sMap.aiProjects) ? sMap.aiProjects : [];
+      state.settings.aiTags = Array.isArray(sMap.aiTags) && sMap.aiTags.length ? sMap.aiTags : [...DEFAULT_AI_TAGS];
+      state.settings.lastBackupAt = sMap.lastBackupAt || null;
+      state.settings.notificationsConfig = Object.assign(
+        { enabled: true, osEnabled: false, lastNotifiedMap: {}, dismissedIds: [] },
+        sMap.notificationsConfig || {}
+      );
+      if (!Array.isArray(state.settings.notificationsConfig.dismissedIds)) {
+        state.settings.notificationsConfig.dismissedIds = [];
+      }
+      state.settings.calendarExportedIds = sMap.calendarExportedIds && typeof sMap.calendarExportedIds === 'object'
+        ? sMap.calendarExportedIds
+        : {};
+
+      // Ensure 1 base AI project and 1 base Master course if empty
+      if (state.settings.aiProjects.length === 0) {
+        const p = { id: generateId(), name: 'Proyecto Principal IA', archived: false };
+        state.settings.aiProjects.push(p);
+        await saveSetting('aiProjects', state.settings.aiProjects);
+      }
+      if (!state.settings.mastersCatalog.courses || state.settings.mastersCatalog.courses.length === 0) {
+        state.settings.mastersCatalog = {
+          courses: [{ id: generateId(), name: 'Curso Base', modules: [{ id: generateId(), name: 'Módulo 1' }] }]
+        };
+        await saveSetting('mastersCatalog', state.settings.mastersCatalog);
+      }
+
+      const firstActive = state.settings.aiProjects.find((p) => !p.archived);
+      if (firstActive && state.ui.activeAiProjectId === 'all') {
+        state.ui.activeAiProjectId = firstActive.id;
+      }
+    }
+
+    /* ==========================================================================
+       5. TOASTS & SAFE UNDO DELETION
+       ========================================================================== */
+    function showToast(message, type = 'success', actionLabel = null, actionFn = null, duration = 3600) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+
+      const span = document.createElement('span');
+      span.textContent = message;
+      el.appendChild(span);
+
+      let timer = null;
+      const remove = () => {
+        if (timer) clearTimeout(timer);
+        if (el.parentNode) el.parentNode.removeChild(el);
+      };
+
+      if (actionLabel && typeof actionFn === 'function') {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm btn-secondary';
+        btn.textContent = actionLabel;
+        btn.addEventListener('click', () => { actionFn(); remove(); });
+        el.appendChild(btn);
+      }
+
+      container.appendChild(el);
+      timer = setTimeout(remove, duration);
+    }
+
+    function scheduleSafeDelete(storeName, stateArrayKey, item, label) {
+      state[stateArrayKey] = state[stateArrayKey].filter((x) => x.id !== item.id);
+      renderApp();
+
+      const deleteKey = `${storeName}:${item.id}`;
+      const timeoutId = setTimeout(async () => {
+        state.pendingDeletes.delete(deleteKey);
+        await dbDelete(storeName, item.id);
+      }, 5000);
+
+      state.pendingDeletes.set(deleteKey, { timeoutId, item });
+
+      showToast(
+        `Eliminado: ${label}`,
+        'danger',
+        'Deshacer',
+        () => {
+          const pending = state.pendingDeletes.get(deleteKey);
+          if (pending) {
+            clearTimeout(pending.timeoutId);
+            state.pendingDeletes.delete(deleteKey);
+            state[stateArrayKey].push(pending.item);
+            renderApp();
+            showToast('Eliminación cancelada.', 'success');
+          }
+        },
+        5000
+      );
+    }
+
+    /* ==========================================================================
+       6. MEJORA 1: INTERACTIVE NOTIFICATIONS (CLEAR + DIRECT ACTIONS)
+       ========================================================================== */
+    function computeRawAlerts() {
+      const alerts = [];
+
+      // Maestría: Amber (3-4d) or Red (<=2d or overdue)
+      state.mastersDeliverables.forEach((d) => {
+        if (d.completed) return;
+        const left = daysFromToday(d.dueDate);
+        if (left !== null && left <= 4) {
+          const isRed = left <= 2;
+          const timeText = left < 0
+            ? `Vencido hace ${Math.abs(left)} día(s)`
+            : left === 0 ? 'Vence HOY' : `Vence en ${left} día(s)`;
+          alerts.push({
+            id: `masters:${d.id}`,
+            type: 'masters',
+            severity: isRed ? 'danger' : 'warning',
+            title: `🎓 ${d.title}`,
+            subtitle: `${timeText} · Fecha: ${d.dueDate}`,
+            itemId: d.id
+          });
+        }
+      });
+
+      // CRM Musical: Follow-up >= 10 days
+      state.musicPitches.forEach((p) => {
+        if (p.stage === 'Contactado' && !p.replied) {
+          const elapsed = daysSince(p.contactDate);
+          if (elapsed !== null && elapsed >= 10) {
+            const contact = state.musicContacts.find((c) => c.id === p.contactId);
+            const who = contact ? (contact.organization || contact.contactName) : 'Contacto';
+            alerts.push({
+              id: `crm:${p.id}`,
+              type: 'crm',
+              severity: 'warning',
+              title: `🎵 Follow-up: ${who}`,
+              subtitle: `${p.itemName} · Sin respuesta hace ${elapsed} días`,
+              itemId: p.id,
+              currentStage: p.stage
+            });
+          }
+        }
+      });
+
+      return alerts;
+    }
+
+    function updateNotificationsUI() {
+      const rawAlerts = computeRawAlerts();
+      const dismissedSet = new Set(state.settings.notificationsConfig.dismissedIds || []);
+      const visibleAlerts = rawAlerts.filter((a) => !dismissedSet.has(a.id));
+      const dismissedActiveCount = rawAlerts.length - visibleAlerts.length;
+
+      const badge = document.getElementById('notifBadge');
+      if (visibleAlerts.length > 0) {
+        badge.textContent = String(visibleAlerts.length);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const footer = document.getElementById('notifFooter');
+      const restoreBtn = document.getElementById('restoreDismissedBtn');
+      if (dismissedActiveCount > 0) {
+        restoreBtn.textContent = `Restaurar descartadas (${dismissedActiveCount})`;
+        footer.classList.remove('hidden');
+      } else {
+        footer.classList.add('hidden');
+      }
+
+      const list = document.getElementById('notifList');
+      list.innerHTML = '';
+
+      if (visibleAlerts.length === 0) {
+        list.innerHTML = '<div class="empty-state">No tienes notificaciones pendientes.</div>';
+        return;
+      }
+
+      visibleAlerts.forEach((a) => {
+        const card = document.createElement('div');
+        card.className = 'notif-item';
+        card.style.borderLeft = `4px solid ${a.severity === 'danger' ? 'var(--danger)' : 'var(--warning)'}`;
+
+        const actionControls = a.type === 'masters'
+          ? `<button class="btn btn-sm btn-success" data-notif-complete="${escapeHtml(a.itemId)}">✓ Completado</button>`
+          : `
+            <select class="select" style="min-height:38px;padding:4px 8px;font-size:13px;flex:1;min-width:130px;" data-notif-stage="${escapeHtml(a.itemId)}">
+              ${['Contactado', 'En Conversación', 'Feedback', 'Cierre'].map((s) =>
+                `<option value="${s}" ${a.currentStage === s ? 'selected' : ''}>${s}</option>`
+              ).join('')}
+            </select>
+            <button class="btn btn-sm btn-success" data-notif-replied="${escapeHtml(a.itemId)}">✓ Respondido</button>
+          `;
+
+        card.innerHTML = `
+          <div class="notif-item-head">
+            <div style="cursor:pointer;flex:1;" data-notif-goto="${escapeHtml(a.type)}">
+              <div style="font-weight:700;font-size:14px;">${escapeHtml(a.title)}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${escapeHtml(a.subtitle)}</div>
+            </div>
+            <button class="btn btn-sm btn-secondary" style="min-width:36px;padding:0;" data-notif-dismiss="${escapeHtml(a.id)}" title="Descartar">✕</button>
+          </div>
+          <div class="notif-item-actions">${actionControls}</div>
+        `;
+        list.appendChild(card);
+      });
+
+      // Bind interactive notification actions
+      list.querySelectorAll('[data-notif-goto]').forEach((el) => {
+        el.addEventListener('click', () => {
+          document.getElementById('notifPanel').classList.add('hidden');
+          switchTab(el.dataset.notifGoto);
+        });
+      });
+
+      list.querySelectorAll('[data-notif-dismiss]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.notifDismiss;
+          const cfg = state.settings.notificationsConfig;
+          if (!cfg.dismissedIds.includes(id)) cfg.dismissedIds.push(id);
+          await saveSetting('notificationsConfig', cfg);
+          updateNotificationsUI();
+        });
+      });
+
+      list.querySelectorAll('[data-notif-complete]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const d = state.mastersDeliverables.find((x) => x.id === btn.dataset.notifComplete);
+          if (d) {
+            d.completed = true;
+            d.updatedAt = nowISO();
+            await dbPut('masters_deliverables', d);
+            renderApp();
+            showToast(`Completado: ${d.title}`, 'success');
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-notif-stage]').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          const p = state.musicPitches.find((x) => x.id === sel.dataset.notifStage);
+          if (p) {
+            p.stage = e.target.value;
+            p.updatedAt = nowISO();
+            await dbPut('music_pitches', p);
+            renderApp();
+            showToast(`Etapa actualizada a ${p.stage}.`, 'success');
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-notif-replied]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const p = state.musicPitches.find((x) => x.id === btn.dataset.notifReplied);
+          if (p) {
+            p.replied = true;
+            p.stage = 'En Conversación';
+            p.updatedAt = nowISO();
+            await dbPut('music_pitches', p);
+            renderApp();
+            showToast(`Marcado como respondido → En Conversación.`, 'success');
+          }
+        });
+      });
+    }
+
+    async function checkAndFireOSNotifications() {
+      const cfg = state.settings.notificationsConfig;
+      if (!cfg.osEnabled) return;
+      if (!window.isSecureContext || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const today = todayLocalStr();
+      const dismissedSet = new Set(cfg.dismissedIds || []);
+      const alerts = computeRawAlerts().filter((a) => !dismissedSet.has(a.id));
+      let changed = false;
+
+      alerts.forEach((a) => {
+        if (cfg.lastNotifiedMap[a.id] !== today) {
+          try {
+            new Notification(a.title, { body: a.subtitle, tag: a.id });
+            cfg.lastNotifiedMap[a.id] = today;
+            changed = true;
+          } catch (_) {}
+        }
+      });
+
+      if (changed) await saveSetting('notificationsConfig', cfg);
+    }
+
+    /* ==========================================================================
+       7. MEJORA 2: GOOGLE CALENDAR (.ICS) — SELECTIVE EXPORT & IMPORT
+       ========================================================================== */
+    function escapeICS(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+    }
+
+    function toICSDate(dateStr) {
+      return dateStr.replace(/-/g, '');
+    }
+
+    function getExportableCalendarItems() {
+      const items = [];
+
+      // 1. Open Maestría deliverables with dueDate
+      state.mastersDeliverables.forEach((d) => {
+        if (d.completed || !d.dueDate) return;
+        const course = (state.settings.mastersCatalog.courses || []).find((c) => c.id === d.courseId);
+        const mod = course ? (course.modules || []).find((m) => m.id === d.moduleId) : null;
+        const desc = [
+          `Maestría: ${state.settings.activeMasterName}`,
+          course ? `Curso: ${course.name}` : '',
+          mod ? `Módulo: ${mod.name} (Semana ${d.weekNumber})` : '',
+          `Prioridad: ${d.priority || 'Media'}`,
+          d.notes ? `Notas: ${d.notes}` : ''
+        ].filter(Boolean).join('\n');
+
+        items.push({
+          id: `masters-${d.id}`,
+          source: 'Maestría',
+          title: `[Maestría] ${d.title}`,
+          date: d.dueDate,
+          description: desc
+        });
+      });
+
+      // 2. Open CRM Pitches (not in Cierre) with contactDate -> Follow-up at +10d
+      state.musicPitches.forEach((p) => {
+        if (p.stage === 'Cierre' || !p.contactDate) return;
+        const c = state.musicContacts.find((x) => x.id === p.contactId);
+        const who = c ? (c.organization || c.contactName) : 'Contacto';
+        const followDate = addDaysToLocalDate(p.contactDate, 10) || p.contactDate;
+        const desc = [
+          `Stakeholder: ${who} (${c?.entityType || ''})`,
+          `Track/Playlist: ${p.itemName}`,
+          `Etapa actual: ${p.stage}`,
+          `Fecha de envío: ${p.contactDate}`,
+          p.directLink ? `Enlace: ${p.directLink}` : ''
+        ].filter(Boolean).join('\n');
+
+        items.push({
+          id: `crm-${p.id}`,
+          source: 'CRM Musical',
+          title: `[Follow-up CRM] ${who} - ${p.itemName}`,
+          date: followDate,
+          description: desc
+        });
+      });
+
+      return items.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function parseICSContent(text) {
+      // Unfold folded lines (RFC 5545)
+      const unfolded = text.replace(/\r?\n[ \t]/g, '');
+      const lines = unfolded.split(/\r?\n/);
+      const events = [];
+      let cur = null;
+
+      for (const line of lines) {
+        if (line === 'BEGIN:VEVENT') {
+          cur = { uid: '', summary: '', date: '', description: '' };
+        } else if (line === 'END:VEVENT' && cur) {
+          if (cur.summary) events.push(cur);
+          cur = null;
+        } else if (cur) {
+          const idx = line.indexOf(':');
+          if (idx < 0) continue;
+          const keyPart = line.slice(0, idx).toUpperCase();
+          const valPart = line.slice(idx + 1).trim();
+          const baseKey = keyPart.split(';')[0];
+
+          if (baseKey === 'UID') cur.uid = valPart;
+          else if (baseKey === 'SUMMARY') cur.summary = valPart.replace(/\\n/g, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';');
+          else if (baseKey === 'DESCRIPTION') cur.description = valPart.replace(/\\n/g, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';');
+          else if (baseKey === 'DTSTART') {
+            const m = valPart.match(/^(\d{4})(\d{2})(\d{2})/);
+            if (m) cur.date = `${m[1]}-${m[2]}-${m[3]}`;
+          }
+        }
+      }
+      return events;
+    }
+
+    function openCalendarModal(activeTab = 'export') {
+      const exportItems = getExportableCalendarItems();
+      const exportedMap = state.settings.calendarExportedIds || {};
+      const courses = state.settings.mastersCatalog.courses || [];
+      const activeProjects = state.settings.aiProjects.filter((p) => !p.archived);
+
+      let parsedImportEvents = [];
+
+      const renderExportTab = () => `
+        <div class="header-row" style="justify-content:space-between;">
+          <div style="font-size:13px;color:var(--text-secondary);">
+            Elige qué ítems abiertos incluir en el archivo <code>.ics</code>. Los ya exportados aparecen desmarcados para evitar duplicados.
+          </div>
+          <div class="header-row">
+            <button type="button" class="btn btn-sm btn-secondary" id="calSelNewBtn">Solo nuevos</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="calSelAllBtn">Todos</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="calSelNoneBtn">Ninguno</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${exportItems.length === 0 ? '<div class="empty-state">No hay ítems abiertos con fecha para exportar.</div>' : exportItems.map((it) => {
+            const prevExport = exportedMap[it.id];
+            const prevDateStr = prevExport ? new Date(prevExport).toLocaleDateString() : null;
+            return `
+              <label class="deliverable-row" style="cursor:pointer;margin-bottom:0;">
+                <input type="checkbox" class="touch-check cal-export-chk" value="${escapeHtml(it.id)}" data-is-new="${!prevExport}" ${!prevExport ? 'checked' : ''} />
+                <div style="flex:1;">
+                  <div style="font-weight:600;">${escapeHtml(it.title)}</div>
+                  <div class="card-meta" style="margin-top:3px;">
+                    <span class="tag tag-accent">${escapeHtml(it.source)}</span>
+                    <span>📅 ${escapeHtml(it.date)}</span>
+                    ${prevExport ? `<span class="tag tag-warning">Ya exportado (${escapeHtml(prevDateStr)})</span>` : `<span class="tag tag-success">Nuevo</span>`}
+                  </div>
+                </div>
+              </label>
+            `;
+          }).join('')}
+        </div>
+        <button type="button" class="btn btn-primary" id="doExportIcsBtn">⬇️ Descargar .ics seleccionados</button>
+      `;
+
+      const renderImportTab = () => `
+        <div class="form-group">
+          <label class="form-label">1. Selecciona un archivo .ics de Google Calendar</label>
+          <input type="file" id="importIcsFile" accept=".ics,text/calendar" class="input" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">2. Destino de importación</label>
+            <select id="icsDestType" class="select">
+              <option value="masters">🎓 Maestría (Entregables)</option>
+              <option value="ai">🤖 IA & Proyectos (Tarjetas)</option>
+            </select>
+          </div>
+          <div class="form-group" id="icsAiProjWrap" class="hidden">
+            <label class="form-label">Proyecto IA</label>
+            <select id="icsAiProj" class="select">
+              ${activeProjects.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div id="icsMastersDestWrap" class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Curso</label>
+            <select id="icsCourse" class="select">
+              ${courses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Módulo</label>
+            <select id="icsModule" class="select">
+              ${(courses[0]?.modules || []).map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Semana</label>
+            <input type="number" id="icsWeek" class="input" min="1" value="1" />
+          </div>
+        </div>
+        <div id="icsParsedList" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="empty-state">Carga un archivo .ics para previsualizar sus eventos.</div>
+        </div>
+        <button type="button" class="btn btn-primary hidden" id="doImportIcsBtn">⬆️ Importar eventos seleccionados</button>
+      `;
+
+      openModal('📅 Google Calendar (.ics)', `
+        <div class="tabs-bar">
+          <button type="button" class="btn btn-sm ${activeTab === 'export' ? 'btn-primary' : 'btn-secondary'}" id="calTabExport">Exportar (.ics)</button>
+          <button type="button" class="btn btn-sm ${activeTab === 'import' ? 'btn-primary' : 'btn-secondary'}" id="calTabImport">Importar (.ics)</button>
+        </div>
+        <div id="calTabContent">
+          ${activeTab === 'export' ? renderExportTab() : renderImportTab()}
+        </div>
+      `, null);
+
+      document.getElementById('calTabExport').addEventListener('click', () => openCalendarModal('export'));
+      document.getElementById('calTabImport').addEventListener('click', () => openCalendarModal('import'));
+
+      if (activeTab === 'export') {
+        document.getElementById('calSelNewBtn')?.addEventListener('click', () => {
+          document.querySelectorAll('.cal-export-chk').forEach((c) => { c.checked = c.dataset.isNew === 'true'; });
+        });
+        document.getElementById('calSelAllBtn')?.addEventListener('click', () => {
+          document.querySelectorAll('.cal-export-chk').forEach((c) => { c.checked = true; });
+        });
+        document.getElementById('calSelNoneBtn')?.addEventListener('click', () => {
+          document.querySelectorAll('.cal-export-chk').forEach((c) => { c.checked = false; });
+        });
+        document.getElementById('doExportIcsBtn')?.addEventListener('click', async () => {
+          const selectedIds = Array.from(document.querySelectorAll('.cal-export-chk:checked')).map((c) => c.value);
+          if (selectedIds.length === 0) {
+            showToast('Selecciona al menos un ítem para exportar.', 'warning');
+            return;
+          }
+          const chosen = exportItems.filter((it) => selectedIds.includes(it.id));
+          const stamp = nowISO().replace(/[-:]/g, '').split('.')[0] + 'Z';
+          const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//CentroDeComandoPersonal//v2.1//ES',
+            'CALSCALE:GREGORIAN'
+          ];
+
+          const now = nowISO();
+          chosen.forEach((it) => {
+            const endDate = addDaysToLocalDate(it.date, 1) || it.date;
+            lines.push('BEGIN:VEVENT');
+            lines.push(`UID:${it.id}@commandcenter.local`);
+            lines.push(`DTSTAMP:${stamp}`);
+            lines.push(`DTSTART;VALUE=DATE:${toICSDate(it.date)}`);
+            lines.push(`DTEND;VALUE=DATE:${toICSDate(endDate)}`);
+            lines.push(`SUMMARY:${escapeICS(it.title)}`);
+            lines.push(`DESCRIPTION:${escapeICS(it.description)}`);
+            lines.push('END:VEVENT');
+            state.settings.calendarExportedIds[it.id] = now;
+          });
+
+          lines.push('END:VCALENDAR');
+          await saveSetting('calendarExportedIds', state.settings.calendarExportedIds);
+          downloadFile(lines.join('\r\n'), `centro-comando-${todayLocalStr()}.ics`, 'text/calendar;charset=utf-8');
+          showToast(`${chosen.length} evento(s) exportado(s) a .ics.`, 'success');
+          openCalendarModal('export');
+        });
+      } else {
+        const destSel = document.getElementById('icsDestType');
+        const mWrap = document.getElementById('icsMastersDestWrap');
+        const aWrap = document.getElementById('icsAiProjWrap');
+        const updateDestVis = () => {
+          const isM = destSel.value === 'masters';
+          mWrap.classList.toggle('hidden', !isM);
+          aWrap.classList.toggle('hidden', isM);
+        };
+        updateDestVis();
+        destSel.addEventListener('change', updateDestVis);
+
+        document.getElementById('icsCourse')?.addEventListener('change', (e) => {
+          const c = courses.find((x) => x.id === e.target.value);
+          document.getElementById('icsModule').innerHTML = (c?.modules || [])
+            .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        });
+
+        document.getElementById('importIcsFile').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const text = await file.text();
+          parsedImportEvents = parseICSContent(text);
+          const listEl = document.getElementById('icsParsedList');
+          const btnEl = document.getElementById('doImportIcsBtn');
+
+          if (parsedImportEvents.length === 0) {
+            listEl.innerHTML = '<div class="empty-state">No se encontraron eventos VEVENT válidos en el archivo.</div>';
+            btnEl.classList.add('hidden');
+            return;
+          }
+
+          listEl.innerHTML = parsedImportEvents.map((ev, idx) => {
+            const isDup = state.mastersDeliverables.some((d) =>
+              (ev.uid && ev.uid.includes(d.id)) || (d.title.toLowerCase() === ev.summary.toLowerCase() && d.dueDate === ev.date)
+            ) || state.aiTasks.some((t) =>
+              (ev.uid && ev.uid.includes(t.id)) || t.title.toLowerCase() === ev.summary.toLowerCase()
+            );
+
+            return `
+              <label class="deliverable-row" style="cursor:pointer;margin-bottom:0;">
+                <input type="checkbox" class="touch-check cal-import-chk" value="${idx}" ${!isDup ? 'checked' : ''} />
+                <div style="flex:1;">
+                  <div style="font-weight:600;">${escapeHtml(ev.summary)}</div>
+                  <div class="card-meta" style="margin-top:2px;">
+                    <span>📅 ${escapeHtml(ev.date || 'Sin fecha')}</span>
+                    ${isDup ? '<span class="tag tag-warning">Posible duplicado</span>' : '<span class="tag tag-success">Nuevo</span>'}
+                  </div>
+                </div>
+              </label>
+            `;
+          }).join('');
+          btnEl.classList.remove('hidden');
+        });
+
+        document.getElementById('doImportIcsBtn').addEventListener('click', async () => {
+          const idxs = Array.from(document.querySelectorAll('.cal-import-chk:checked')).map((c) => Number(c.value));
+          if (idxs.length === 0) return showToast('Selecciona al menos un evento.', 'warning');
+
+          const dest = destSel.value;
+          const now = nowISO();
+
+          for (const idx of idxs) {
+            const ev = parsedImportEvents[idx];
+            if (!ev) continue;
+            if (dest === 'masters') {
+              const item = {
+                id: generateId(),
+                courseId: document.getElementById('icsCourse').value,
+                moduleId: document.getElementById('icsModule').value,
+                weekNumber: Number(document.getElementById('icsWeek').value) || 1,
+                title: ev.summary,
+                dueDate: ev.date || todayLocalStr(),
+                priority: 'Media',
+                completed: false,
+                notes: ev.description || '',
+                createdAt: now,
+                updatedAt: now
+              };
+              state.mastersDeliverables.push(item);
+              await dbPut('masters_deliverables', item);
+            } else {
+              const item = {
+                id: generateId(),
+                projectId: document.getElementById('icsAiProj').value,
+                title: ev.summary,
+                tags: ['IA / Prompts'],
+                status: 'backlog',
+                ai_log: '',
+                notes: [ev.date ? `Fecha evento: ${ev.date}` : '', ev.description].filter(Boolean).join('\n'),
+                createdAt: now,
+                updatedAt: now
+              };
+              state.aiTasks.push(item);
+              await dbPut('ai_projects_tasks', item);
+            }
+          }
+
+          renderApp();
+          closeModal();
+          showToast(`${idxs.length} evento(s) importado(s) correctamente.`, 'success');
+        });
+      }
+    }
+
+    /* ==========================================================================
+       8. BACKUP JSON (EXPORT + DUAL-MODE IMPORT)
+       ========================================================================== */
+    function updateBackupIndicator() {
+      const btn = document.getElementById('backupBtn');
+      const last = state.settings.lastBackupAt;
+      let needsBackup = true;
+      if (last) needsBackup = (Date.now() - new Date(last).getTime()) / 86400000 > 7;
+      btn.classList.toggle('warn-highlight', needsBackup);
+    }
+
+    async function exportJSONBackup() {
+      const now = nowISO();
+      await saveSetting('lastBackupAt', now);
+
+      const settingsArr = Object.entries(state.settings).map(([key, value]) => ({ key, value, updatedAt: now }));
+      const payload = {
+        schemaVersion: 1,
+        appVersion: APP_VERSION,
+        exportedAt: now,
+        stores: {
+          ai_projects_tasks: state.aiTasks,
+          music_contacts: state.musicContacts,
+          music_pitches: state.musicPitches,
+          masters_deliverables: state.mastersDeliverables,
+          app_settings: settingsArr
+        }
+      };
+
+      downloadFile(JSON.stringify(payload, null, 2), `centro-comando-backup-${todayLocalStr()}.json`, 'application/json');
+      showToast('Respaldo JSON exportado.', 'success');
+    }
+
+    async function importJSONBackup(data, mode) {
+      if (!data || data.schemaVersion !== 1 || !data.stores) {
+        showToast('Archivo JSON inválido o esquema incompatible.', 'danger');
+        return false;
+      }
+
+      if (mode === 'overwrite') {
+        if (state.dbAvailable && state.db) {
+          for (const storeName of STORES) {
+            await new Promise((resolve) => {
+              const tx = state.db.transaction(storeName, 'readwrite');
+              const store = tx.objectStore(storeName);
+              store.clear();
+              (data.stores[storeName] || []).forEach((item) => store.put(item));
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            });
+          }
+        }
+        await loadAllData();
+        renderApp();
+        showToast('Restauración completa aplicada.', 'success');
+        return true;
+      }
+
+      // Merge LWW
+      const mergeCol = async (storeName, curArr, incArr) => {
+        const map = new Map(curArr.map((x) => [x.id, x]));
+        for (const inc of (incArr || [])) {
+          const ex = map.get(inc.id);
+          if (!ex || (new Date(inc.updatedAt || 0).getTime() > new Date(ex.updatedAt || 0).getTime())) {
+            map.set(inc.id, inc);
+            await dbPut(storeName, inc);
+          }
+        }
+        return Array.from(map.values());
+      };
+
+      state.aiTasks = await mergeCol('ai_projects_tasks', state.aiTasks, data.stores.ai_projects_tasks);
+      state.musicContacts = await mergeCol('music_contacts', state.musicContacts, data.stores.music_contacts);
+      state.musicPitches = await mergeCol('music_pitches', state.musicPitches, data.stores.music_pitches);
+      state.mastersDeliverables = await mergeCol('masters_deliverables', state.mastersDeliverables, data.stores.masters_deliverables);
+
+      renderApp();
+      showToast('Fusión inteligente (Merge) completada.', 'success');
+      return true;
+    }
+
+    function openBackupModal() {
+      const last = state.settings.lastBackupAt ? new Date(state.settings.lastBackupAt).toLocaleString() : 'Nunca';
+      openModal('💾 Respaldo y Portabilidad JSON', `
+        <div class="card" style="background:var(--bg-input);">
+          <div style="font-weight:700;">Exportar Base de Datos</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Último respaldo: ${escapeHtml(last)}</div>
+          <button type="button" class="btn btn-primary" id="doExportJsonBtn">⬇️ Descargar Backup JSON</button>
+        </div>
+        <div class="card" style="background:var(--bg-input);">
+          <div style="font-weight:700;">Importar Respaldo JSON</div>
+          <input type="file" id="importJsonFile" accept=".json,application/json" class="input" />
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:8px;border:1px solid var(--border-subtle);border-radius:8px;">
+            <input type="radio" name="importMode" value="merge" checked style="margin-top:4px;" />
+            <div><strong>Fusionar / Merge Inteligente</strong><div style="font-size:12px;color:var(--text-secondary);">Conserva la versión más reciente por ID y fecha.</div></div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:8px;border:1px solid var(--border-subtle);border-radius:8px;">
+            <input type="radio" name="importMode" value="overwrite" style="margin-top:4px;" />
+            <div><strong style="color:#FCA5A5;">Sobrescribir completo</strong><div style="font-size:12px;color:var(--text-secondary);">Reemplaza toda la base de datos actual.</div></div>
+          </label>
+          <div id="overwriteSafetyBox" class="hidden" style="background:var(--danger-soft);border:1px solid var(--danger);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn btn-sm btn-secondary" id="preOverwriteBackupBtn">⬇️ Descargar respaldo actual primero</button>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+              <input type="checkbox" id="confirmOverwriteChk" /> Confirmo sobrescribir todos los datos.
+            </label>
+          </div>
+        </div>
+      `, 'Importar', async () => {
+        const file = document.getElementById('importJsonFile').files?.[0];
+        if (!file) { showToast('Selecciona un archivo JSON.', 'warning'); return false; }
+        const mode = document.querySelector('input[name="importMode"]:checked').value;
+        if (mode === 'overwrite' && !document.getElementById('confirmOverwriteChk').checked) {
+          showToast('Marca la casilla de confirmación.', 'warning'); return false;
+        }
+        try {
+          return await importJSONBackup(JSON.parse(await file.text()), mode);
+        } catch (_) {
+          showToast('JSON inválido.', 'danger'); return false;
+        }
+      });
+
+      document.getElementById('doExportJsonBtn').addEventListener('click', exportJSONBackup);
+      document.getElementById('preOverwriteBackupBtn').addEventListener('click', exportJSONBackup);
+      document.querySelectorAll('input[name="importMode"]').forEach((r) => {
+        r.addEventListener('change', (e) => {
+          document.getElementById('overwriteSafetyBox').classList.toggle('hidden', e.target.value !== 'overwrite');
+        });
+      });
+    }
+
+    /* ==========================================================================
+       9. SETTINGS MODAL + DEMO DATA LOADER
+       ========================================================================== */
+    async function loadDemoData() {
+      const now = nowISO();
+      const proj = state.settings.aiProjects[0];
+      const course = state.settings.mastersCatalog.courses[0];
+      const mod = course.modules[0];
+
+      // Demo AI Tasks
+      const t1 = {
+        id: generateId(), projectId: proj.id, title: 'Shader estilizado de agua en Godot 4',
+        tags: ['Videojuegos', 'Godot 4', 'IA / Prompts'], status: 'in_progress',
+        ai_log: 'Prompt: Crea un spatial shader en Godot 4.3 con espuma en bordes y ondas senoidales suaves.',
+        notes: 'Probar rendimiento en tablet.', createdAt: now, updatedAt: now
+      };
+      const t2 = {
+        id: generateId(), projectId: proj.id, title: 'Landing page responsiva para portfolio',
+        tags: ['Web / HTML', 'UI'], status: 'backlog',
+        ai_log: 'Prompt: Diseña hero section en dark mode con tipografía limpia y contraste AA.',
+        notes: '', createdAt: now, updatedAt: now
+      };
+      state.aiTasks.push(t1, t2);
+      await dbPut('ai_projects_tasks', t1);
+      await dbPut('ai_projects_tasks', t2);
+
+      // Demo CRM Contacts & Pitches (including >= 10d follow-up)
+      const c1 = {
+        id: generateId(), contactName: 'Lukas Weber', entityType: 'Sello Discográfico',
+        organization: 'Berlin Bassline Records', email: 'demos@berlinbass.example',
+        country: 'Alemania', notes: 'Busca Hard Techno / Hard Bounce 145+ BPM.', createdAt: now, updatedAt: now
+      };
+      const c2 = {
+        id: generateId(), contactName: 'Sofia Rossi', entityType: 'DJ',
+        organization: 'DJ Kinetix', email: 'promo@djkinetix.example',
+        country: 'Italia', notes: 'Toca en clubs de Milán y sets de radio.', createdAt: now, updatedAt: now
+      };
+      state.musicContacts.push(c1, c2);
+      await dbPut('music_contacts', c1);
+      await dbPut('music_contacts', c2);
+
+      const p1 = {
+        id: generateId(), contactId: c1.id, submissionType: 'Track',
+        itemName: 'Neon Overdrive (Original Mix)', directLink: 'https://soundcloud.com/example/neon',
+        stage: 'Contactado', contactDate: addDaysToLocalDate(todayLocalStr(), -12),
+        pitchTemplate: 'Pitch Directo EN', replied: false, feedback: '', outcome: null,
+        aiLearnings: '', createdAt: now, updatedAt: now
+      };
+      const p2 = {
+        id: generateId(), contactId: c2.id, submissionType: 'Playlist',
+        itemName: 'Promo Pack Q4 - 3 Tracks', directLink: 'https://dropbox.com/example/pack',
+        stage: 'En Conversación', contactDate: addDaysToLocalDate(todayLocalStr(), -4),
+        pitchTemplate: 'DJ Promo Short', replied: true, feedback: '¡Me encantó el segundo track!',
+        outcome: null, aiLearnings: 'Los enlaces directos con 3 tracks tienen mejor tasa de respuesta.',
+        createdAt: now, updatedAt: now
+      };
+      state.musicPitches.push(p1, p2);
+      await dbPut('music_pitches', p1);
+      await dbPut('music_pitches', p2);
+
+      // Demo Maestría Deliverables (Red, Amber, Green)
+      const d1 = {
+        id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 1,
+        title: 'Ensayo crítico sobre Arquitectura de Datos', dueDate: addDaysToLocalDate(todayLocalStr(), 1),
+        priority: 'Alta', completed: false, notes: 'Revisar rubrica PDF.', createdAt: now, updatedAt: now
+      };
+      const d2 = {
+        id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 1,
+        title: 'Lectura obligatoria Capítulo 3', dueDate: addDaysToLocalDate(todayLocalStr(), 4),
+        priority: 'Media', completed: false, notes: '', createdAt: now, updatedAt: now
+      };
+      const d3 = {
+        id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 2,
+        title: 'Prototipo práctico de evaluación', dueDate: addDaysToLocalDate(todayLocalStr(), 6),
+        priority: 'Baja', completed: false, notes: '', createdAt: now, updatedAt: now
+      };
+      state.mastersDeliverables.push(d1, d2, d3);
+      await dbPut('masters_deliverables', d1);
+      await dbPut('masters_deliverables', d2);
+      await dbPut('masters_deliverables', d3);
+
+      renderApp();
+      showToast('Datos demo cargados en los 3 módulos.', 'success');
+    }
+
+    function openSettingsModal() {
+      const isSecure = window.isSecureContext && ('Notification' in window);
+      const osChecked = state.settings.notificationsConfig.osEnabled && isSecure;
+
+      openModal('⚙️ Configuración General', `
+        <div class="form-group">
+          <label class="form-label">Nombre de la Maestría Activa</label>
+          <input type="text" id="setMasterName" class="input" value="${escapeHtml(state.settings.activeMasterName)}" />
+        </div>
+
+        <div class="card" style="background:var(--bg-input);">
+          <div style="font-weight:700;">Notificaciones del Sistema (Android / Chrome)</div>
+          <label style="display:flex;align-items:center;gap:12px;min-height:44px;">
+            <input type="checkbox" id="setOsNotif" class="touch-check" ${osChecked ? 'checked' : ''} ${!isSecure ? 'disabled' : ''} />
+            <span>Activar alertas del sistema (mientras la app esté abierta)</span>
+          </label>
+          ${!isSecure ? `
+            <div style="font-size:12px;color:#FDE68A;background:var(--warning-soft);padding:8px 10px;border-radius:8px;">
+              Deshabilitado en origen no seguro (<code>file://</code>). Las alertas internas (🔔) funcionan normalmente. Para notificaciones nativas de Android, sirve el archivo en <code>http://localhost</code> o <code>https://</code>.
+            </div>
+          ` : `
+            <div style="font-size:12px;color:var(--text-secondary);">Chequeo automático cada 30 min (máximo 1 notificación por ítem al día).</div>
+          `}
+        </div>
+
+        <div class="card" style="background:var(--bg-input);">
+          <div style="font-weight:700;">Datos de Prueba</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Carga ejemplos en IA, CRM Musical (con Follow-up) y Maestría (con semáforo) para probar todas las funciones al instante.</div>
+          <button type="button" class="btn btn-secondary" id="loadDemoBtn">✨ Cargar datos demo</button>
+        </div>
+      `, 'Guardar', async () => {
+        const mName = document.getElementById('setMasterName').value.trim() || 'Mi Maestría';
+        await saveSetting('activeMasterName', mName);
+
+        if (isSecure) {
+          const wantOs = document.getElementById('setOsNotif').checked;
+          if (wantOs && Notification.permission !== 'granted') {
+            const perm = await Notification.requestPermission();
+            state.settings.notificationsConfig.osEnabled = perm === 'granted';
+          } else {
+            state.settings.notificationsConfig.osEnabled = wantOs;
+          }
+          await saveSetting('notificationsConfig', state.settings.notificationsConfig);
+          if (state.settings.notificationsConfig.osEnabled) checkAndFireOSNotifications();
+        }
+        renderApp();
+        showToast('Configuración guardada.', 'success');
+        return true;
+      });
+
+      document.getElementById('loadDemoBtn').addEventListener('click', async () => {
+        await loadDemoData();
+        closeModal();
+      });
+    }
+
+    /* ==========================================================================
+       10. MODAL CONTROLLER
+       ========================================================================== */
+    function openModal(title, bodyHtml, primaryLabel = 'Guardar', onSave = null, extraTopBtn = null) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const card = document.getElementById('modalCard');
+
+      card.innerHTML = `
+        <div class="modal-topbar">
+          <h3 class="modal-title">${escapeHtml(title)}</h3>
+          <div class="modal-actions">
+            ${extraTopBtn ? `<button type="button" class="btn btn-sm btn-danger" id="modalExtraBtn">${escapeHtml(extraTopBtn.label)}</button>` : ''}
+            <button type="button" class="btn btn-sm btn-secondary" id="modalCancelBtn">Cerrar</button>
+            ${primaryLabel ? `<button type="button" class="btn btn-sm btn-primary" id="modalSaveBtn">${escapeHtml(primaryLabel)}</button>` : ''}
+          </div>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+      `;
+
+      backdrop.classList.remove('hidden');
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      if (extraTopBtn) {
+        document.getElementById('modalExtraBtn').addEventListener('click', () => {
+          extraTopBtn.onClick();
+          closeModal();
+        });
+      }
+      if (primaryLabel && onSave) {
+        document.getElementById('modalSaveBtn').addEventListener('click', async () => {
+          const ok = await onSave();
+          if (ok !== false) closeModal();
+        });
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalCard').innerHTML = '';
+    }
+
+    /* ==========================================================================
+       11. MEJORA 4: MÓDULO 1 (IA & PROYECTOS DIGITALES + COMBOBOX DINÁMICO)
+       ========================================================================== */
+    function getAISearchDropdownOptions(projectTasks, query) {
+      const q = (query || '').trim().toLowerCase();
+      const titleMatches = [];
+      const logMatches = [];
+
+      projectTasks.forEach((t) => {
+        const colLabel = AI_COLUMNS.find((c) => c.id === t.status)?.label || t.status;
+        const titleHit = !q || (t.title || '').toLowerCase().includes(q);
+        const logHit = t.ai_log && t.ai_log.trim() && (!q || t.ai_log.toLowerCase().includes(q));
+
+        if (titleHit) {
+          titleMatches.push({ task: t, colLabel });
+        }
+        if (logHit) {
+          logMatches.push({ task: t, colLabel, snippet: t.ai_log.trim().slice(0, 90) });
+        }
+      });
+
+      return { titleMatches, logMatches };
+    }
+
+    function renderAIModule(container) {
+      const activeProjects = state.settings.aiProjects.filter((p) => !p.archived);
+      const selectedProjId = state.ui.activeAiProjectId;
+
+      const projectTasks = state.aiTasks.filter((t) => selectedProjId === 'all' || t.projectId === selectedProjId);
+      const searchQ = state.ui.aiSearch.trim().toLowerCase();
+
+      const filteredTasks = projectTasks.filter((t) => {
+        if (state.ui.aiSelectedTaskId && t.id !== state.ui.aiSelectedTaskId) return false;
+        if (!state.ui.aiSelectedTaskId && searchQ) {
+          const hay = `${t.title || ''} ${t.ai_log || ''}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        if (state.ui.aiFilterTags.length > 0) {
+          const tTags = t.tags || [];
+          if (!state.ui.aiFilterTags.every((ft) => tTags.includes(ft))) return false;
+        }
+        return true;
+      });
+
+      const { titleMatches, logMatches } = getAISearchDropdownOptions(projectTasks, state.ui.aiSearch);
+
+      container.innerHTML = `
+        <section class="module-header">
+          <div class="header-row">
+            <select id="aiProjectSelect" class="select grow" aria-label="Proyecto activo">
+              <option value="all" ${selectedProjId === 'all' ? 'selected' : ''}>📁 Todos los proyectos activos</option>
+              ${activeProjects.map((p) => `
+                <option value="${escapeHtml(p.id)}" ${selectedProjId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>
+              `).join('')}
+            </select>
+            <button class="btn btn-secondary" id="manageAiProjectsBtn">Proyectos</button>
+            <button class="btn btn-secondary" id="manageAiTagsBtn">Etiquetas</button>
+            <button class="btn btn-primary" id="newAiTaskBtn">+ Nueva Tarjeta</button>
+          </div>
+
+          <!-- Dynamic Searchable Combobox -->
+          <div class="header-row">
+            <div class="combobox-wrap" id="aiComboboxWrap">
+              <div class="combobox-field">
+                <input
+                  type="text"
+                  id="aiSearchInput"
+                  class="combobox-input"
+                  placeholder="Buscar por título o bitácora de IA..."
+                  value="${escapeHtml(state.ui.aiSearch)}"
+                  autocomplete="off"
+                />
+                ${(state.ui.aiSearch || state.ui.aiSelectedTaskId) ? `<button type="button" class="combobox-btn" id="aiClearSearchBtn" title="Limpiar">✕</button>` : ''}
+                <button type="button" class="combobox-btn" id="aiToggleDropdownBtn" title="Desplegar opciones">▾</button>
+              </div>
+              <div id="aiDropdownMenu" class="combobox-menu ${state.ui.aiDropdownOpen ? '' : 'hidden'}">
+                ${projectTasks.length === 0 ? `
+                  <div class="empty-state" style="padding:14px;">Aún no hay tarjetas; se enlistarán aquí automáticamente al crearlas.</div>
+                ` : (titleMatches.length === 0 && logMatches.length === 0) ? `
+                  <div class="empty-state" style="padding:14px;">Sin coincidencias para "${escapeHtml(state.ui.aiSearch)}".</div>
+                ` : `
+                  ${titleMatches.length > 0 ? `
+                    <div class="combobox-group-label">Tarjetas (${titleMatches.length})</div>
+                    ${titleMatches.map((m) => `
+                      <button type="button" class="combobox-item" data-pick-task="${escapeHtml(m.task.id)}">
+                        <div style="font-weight:700;font-size:14px;">${escapeHtml(m.task.title)}</div>
+                        <div class="card-meta">
+                          <span class="tag">${escapeHtml(m.colLabel)}</span>
+                          ${m.task.ai_log ? '<span class="tag tag-purple">Bitácora IA</span>' : ''}
+                        </div>
+                      </button>
+                    `).join('')}
+                  ` : ''}
+                  ${logMatches.length > 0 ? `
+                    <div class="combobox-group-label">Bitácora de IA (${logMatches.length})</div>
+                    ${logMatches.map((m) => `
+                      <button type="button" class="combobox-item" data-pick-task="${escapeHtml(m.task.id)}">
+                        <div style="font-family:var(--font-mono);font-size:12px;color:#CBD5E1;">${escapeHtml(m.snippet)}${m.task.ai_log.length > 90 ? '…' : ''}</div>
+                        <div class="card-meta"><span>En: ${escapeHtml(m.task.title)}</span></div>
+                      </button>
+                    `).join('')}
+                  ` : ''}
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-bar">
+            ${state.settings.aiTags.map((tag) => `
+              <button class="pill ${state.ui.aiFilterTags.includes(tag) ? 'active' : ''}" data-filter-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="column-jump-pills">
+          ${AI_COLUMNS.map((c, idx) => `<button class="pill" data-jump-col="${idx}">${escapeHtml(c.label)}</button>`).join('')}
+        </div>
+
+        <section class="kanban-board">
+          ${AI_COLUMNS.map((col, colIdx) => {
+            const colTasks = filteredTasks
+              .filter((t) => t.status === col.id)
+              .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+
+            return `
+              <div class="kanban-col" data-col-idx="${colIdx}">
+                <div class="kanban-col-header">
+                  <span>${escapeHtml(col.label)}</span>
+                  <span class="col-count">${colTasks.length}</span>
+                </div>
+                <div class="kanban-col-body">
+                  ${colTasks.length === 0 ? '<div class="empty-state">Sin tarjetas</div>' : colTasks.map((t) => renderAICard(t, colIdx)).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+      // Bind AI Module events
+      document.getElementById('aiProjectSelect').addEventListener('change', (e) => {
+        state.ui.activeAiProjectId = e.target.value;
+        state.ui.aiSelectedTaskId = null;
+        renderApp();
+      });
+
+      const searchInput = document.getElementById('aiSearchInput');
+      searchInput.addEventListener('focus', () => {
+        if (!state.ui.aiDropdownOpen) {
+          state.ui.aiDropdownOpen = true;
+          document.getElementById('aiDropdownMenu').classList.remove('hidden');
+        }
+      });
+      searchInput.addEventListener('input', (e) => {
+        state.ui.aiSearch = e.target.value;
+        state.ui.aiSelectedTaskId = null;
+        state.ui.aiDropdownOpen = true;
+        renderApp();
+        const inp = document.getElementById('aiSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+
+      document.getElementById('aiToggleDropdownBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.ui.aiDropdownOpen = !state.ui.aiDropdownOpen;
+        document.getElementById('aiDropdownMenu').classList.toggle('hidden', !state.ui.aiDropdownOpen);
+      });
+
+      document.getElementById('aiClearSearchBtn')?.addEventListener('click', () => {
+        state.ui.aiSearch = '';
+        state.ui.aiSelectedTaskId = null;
+        state.ui.aiDropdownOpen = false;
+        renderApp();
+      });
+
+      container.querySelectorAll('[data-pick-task]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const task = state.aiTasks.find((t) => t.id === btn.dataset.pickTask);
+          if (task) {
+            state.ui.aiSelectedTaskId = task.id;
+            state.ui.aiSearch = task.title;
+            state.ui.aiDropdownOpen = false;
+            renderApp();
+          }
+        });
+      });
+
+      document.getElementById('newAiTaskBtn').addEventListener('click', () => openAITaskModal(null));
+      document.getElementById('manageAiProjectsBtn').addEventListener('click', openManageAIProjectsModal);
+      document.getElementById('manageAiTagsBtn').addEventListener('click', openManageAITagsModal);
+
+      container.querySelectorAll('[data-filter-tag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.filterTag;
+          state.ui.aiFilterTags = state.ui.aiFilterTags.includes(tag)
+            ? state.ui.aiFilterTags.filter((x) => x !== tag)
+            : [...state.ui.aiFilterTags, tag];
+          renderApp();
+        });
+      });
+
+      container.querySelectorAll('[data-jump-col]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          container.querySelector(`[data-col-idx="${btn.dataset.jumpCol}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+        });
+      });
+
+      container.querySelectorAll('[data-ai-edit]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const task = state.aiTasks.find((t) => t.id === el.dataset.aiEdit);
+          if (task) openAITaskModal(task);
+        });
+      });
+
+      container.querySelectorAll('[data-ai-copy]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const task = state.aiTasks.find((t) => t.id === btn.dataset.aiCopy);
+          if (task?.ai_log) {
+            copyTextToClipboard(task.ai_log);
+            showToast('Prompt copiado al portapapeles.', 'success');
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-ai-move]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const [id, newStatus] = btn.dataset.aiMove.split('|');
+          await moveAITask(id, newStatus);
+        });
+      });
+
+      container.querySelectorAll('[data-ai-status-select]').forEach((sel) => {
+        sel.addEventListener('change', async (e) => moveAITask(sel.dataset.aiStatusSelect, e.target.value));
+      });
+    }
+
+    function renderAICard(task, colIdx) {
+      const proj = state.settings.aiProjects.find((p) => p.id === task.projectId);
+      const prevCol = colIdx > 0 ? AI_COLUMNS[colIdx - 1].id : null;
+      const nextCol = colIdx < AI_COLUMNS.length - 1 ? AI_COLUMNS[colIdx + 1].id : null;
+      const isHighlighted = state.ui.aiSelectedTaskId === task.id;
+
+      return `
+        <article class="card ${isHighlighted ? 'highlight' : ''}">
+          <div style="cursor:pointer;" data-ai-edit="${escapeHtml(task.id)}">
+            <div class="card-title">${escapeHtml(task.title)}</div>
+            <div class="card-meta" style="margin-top:4px;">
+              ${proj ? `<span>📁 ${escapeHtml(proj.name)}</span>` : ''}
+            </div>
+            ${task.tags?.length ? `
+              <div class="tag-list" style="margin-top:6px;">
+                ${task.tags.map((tg) => `<span class="tag tag-accent">#${escapeHtml(tg)}</span>`).join('')}
+              </div>
+            ` : ''}
+            ${task.ai_log ? `
+              <div style="margin-top:8px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-size:12px;color:#CBD5E1;max-height:56px;overflow:hidden;">
+                ${escapeHtml(task.ai_log.slice(0, 140))}${task.ai_log.length > 140 ? '…' : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="card-controls">
+            <button class="move-btn" ${!prevCol ? 'disabled' : `data-ai-move="${escapeHtml(task.id)}|${prevCol}"`}>←</button>
+            <select class="select" data-ai-status-select="${escapeHtml(task.id)}" aria-label="Cambiar columna">
+              ${AI_COLUMNS.map((c) => `<option value="${c.id}" ${task.status === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+            </select>
+            <button class="move-btn" ${!nextCol ? 'disabled' : `data-ai-move="${escapeHtml(task.id)}|${nextCol}"`}>→</button>
+            ${task.ai_log ? `<button class="move-btn" data-ai-copy="${escapeHtml(task.id)}" title="Copiar prompt">📋</button>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    async function moveAITask(id, newStatus) {
+      const task = state.aiTasks.find((t) => t.id === id);
+      if (!task || task.status === newStatus) return;
+      task.status = newStatus;
+      task.updatedAt = nowISO();
+      await dbPut('ai_projects_tasks', task);
+      renderApp();
+    }
+
+    function openAITaskModal(task) {
+      const isEdit = Boolean(task);
+      const activeProjects = state.settings.aiProjects.filter((p) => !p.archived || (task && p.id === task.projectId));
+      const defaultProj = task ? task.projectId : (state.ui.activeAiProjectId !== 'all' ? state.ui.activeAiProjectId : (activeProjects[0]?.id || ''));
+      const selectedTags = new Set(task?.tags || []);
+
+      openModal(
+        isEdit ? 'Editar Tarjeta IA' : 'Nueva Tarjeta IA',
+        `
+          <div class="form-group">
+            <label class="form-label">Título del asset / tarea *</label>
+            <input type="text" id="aiTitle" class="input" value="${escapeHtml(task?.title || '')}" placeholder="Ej. Shader de agua en Godot 4" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Proyecto</label>
+              <select id="aiProj" class="select">
+                ${activeProjects.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === defaultProj ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Columna</label>
+              <select id="aiStatus" class="select">
+                ${AI_COLUMNS.map((c) => `<option value="${c.id}" ${(task?.status || 'backlog') === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Etiquetas (selección múltiple)</label>
+            <div class="tag-list">
+              ${state.settings.aiTags.map((tg) => `
+                <button type="button" class="pill ${selectedTags.has(tg) ? 'active' : ''}" data-modal-tag="${escapeHtml(tg)}">#${escapeHtml(tg)}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">
+              <span>Bitácora de IA (Prompts, modelos, parámetros)</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="modalCopyPromptBtn">📋 Copiar prompt</button>
+            </label>
+            <textarea id="aiLog" class="textarea mono" rows="5">${escapeHtml(task?.ai_log || '')}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas técnicas generales</label>
+            <textarea id="aiNotes" class="textarea" rows="3">${escapeHtml(task?.notes || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const title = document.getElementById('aiTitle').value.trim();
+          if (!title) { showToast('El título es obligatorio.', 'warning'); return false; }
+          const now = nowISO();
+          const item = {
+            id: task ? task.id : generateId(),
+            projectId: document.getElementById('aiProj').value,
+            title,
+            tags: Array.from(selectedTags),
+            status: document.getElementById('aiStatus').value,
+            ai_log: document.getElementById('aiLog').value,
+            notes: document.getElementById('aiNotes').value,
+            createdAt: task ? task.createdAt : now,
+            updatedAt: now
+          };
+          if (isEdit) {
+            const idx = state.aiTasks.findIndex((t) => t.id === item.id);
+            if (idx >= 0) state.aiTasks[idx] = item;
+          } else {
+            state.aiTasks.push(item);
+          }
+          await dbPut('ai_projects_tasks', item);
+          renderApp();
+          showToast('Tarjeta guardada.', 'success');
+          return true;
+        },
+        isEdit ? { label: 'Eliminar', onClick: () => scheduleSafeDelete('ai_projects_tasks', 'aiTasks', task, task.title) } : null
+      );
+
+      document.querySelectorAll('[data-modal-tag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tg = btn.dataset.modalTag;
+          if (selectedTags.has(tg)) { selectedTags.delete(tg); btn.classList.remove('active'); }
+          else { selectedTags.add(tg); btn.classList.add('active'); }
+        });
+      });
+
+      document.getElementById('modalCopyPromptBtn').addEventListener('click', () => {
+        const val = document.getElementById('aiLog').value;
+        if (!val.trim()) return showToast('La bitácora está vacía.', 'warning');
+        copyTextToClipboard(val);
+        showToast('Prompt copiado.', 'success');
+      });
+    }
+
+    function openManageAIProjectsModal() {
+      openModal('📁 Gestionar Proyectos IA', `
+        <div class="header-row">
+          <input type="text" id="newAiProjName" class="input grow" placeholder="Nombre del nuevo proyecto..." />
+          <button type="button" class="btn btn-primary" id="addAiProjBtn">+ Crear</button>
+        </div>
+        <div>
+          ${state.settings.aiProjects.map((p) => `
+            <div class="deliverable-row" style="justify-content:space-between;">
+              <input type="text" class="input" data-rename-proj="${escapeHtml(p.id)}" value="${escapeHtml(p.name)}" style="min-height:38px;" />
+              <button type="button" class="btn btn-sm ${p.archived ? 'btn-primary' : 'btn-secondary'}" data-archive-proj="${escapeHtml(p.id)}">
+                ${p.archived ? 'Restaurar' : 'Archivar'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `, 'Guardar cambios', async () => {
+        document.querySelectorAll('[data-rename-proj]').forEach((inp) => {
+          const proj = state.settings.aiProjects.find((p) => p.id === inp.dataset.renameProj);
+          if (proj && inp.value.trim()) proj.name = inp.value.trim();
+        });
+        await saveSetting('aiProjects', state.settings.aiProjects);
+        renderApp();
+        showToast('Proyectos actualizados.', 'success');
+        return true;
+      });
+
+      document.getElementById('addAiProjBtn').addEventListener('click', async () => {
+        const name = document.getElementById('newAiProjName').value.trim();
+        if (!name) return;
+        const proj = { id: generateId(), name, archived: false };
+        state.settings.aiProjects.push(proj);
+        state.ui.activeAiProjectId = proj.id;
+        await saveSetting('aiProjects', state.settings.aiProjects);
+        closeModal();
+        openManageAIProjectsModal();
+        renderApp();
+      });
+
+      document.querySelectorAll('[data-archive-proj]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const proj = state.settings.aiProjects.find((p) => p.id === btn.dataset.archiveProj);
+          if (proj) {
+            proj.archived = !proj.archived;
+            if (proj.archived && state.ui.activeAiProjectId === proj.id) state.ui.activeAiProjectId = 'all';
+            await saveSetting('aiProjects', state.settings.aiProjects);
+            closeModal();
+            openManageAIProjectsModal();
+            renderApp();
+          }
+        });
+      });
+    }
+
+    function openManageAITagsModal() {
+      openModal('🏷️ Gestionar Etiquetas IA', `
+        <div class="header-row">
+          <input type="text" id="newAiTagName" class="input grow" placeholder="Nueva etiqueta..." />
+          <button type="button" class="btn btn-primary" id="addAiTagBtn">+ Añadir</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${state.settings.aiTags.map((tg, idx) => `
+            <div class="header-row">
+              <input type="text" class="input grow" data-edit-tag-idx="${idx}" value="${escapeHtml(tg)}" />
+              <button type="button" class="btn btn-sm btn-danger" data-del-tag-idx="${idx}">✕</button>
+            </div>
+          `).join('')}
+        </div>
+      `, 'Guardar', async () => {
+        const updated = [];
+        document.querySelectorAll('[data-edit-tag-idx]').forEach((inp) => {
+          const val = inp.value.trim();
+          if (val && !updated.includes(val)) updated.push(val);
+        });
+        state.settings.aiTags = updated.length ? updated : [...DEFAULT_AI_TAGS];
+        await saveSetting('aiTags', state.settings.aiTags);
+        renderApp();
+        showToast('Etiquetas actualizadas.', 'success');
+        return true;
+      });
+
+      document.getElementById('addAiTagBtn').addEventListener('click', async () => {
+        const val = document.getElementById('newAiTagName').value.trim();
+        if (!val || state.settings.aiTags.includes(val)) return;
+        state.settings.aiTags.push(val);
+        await saveSetting('aiTags', state.settings.aiTags);
+        closeModal();
+        openManageAITagsModal();
+      });
+
+      document.querySelectorAll('[data-del-tag-idx]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          state.settings.aiTags.splice(Number(btn.dataset.delTagIdx), 1);
+          await saveSetting('aiTags', state.settings.aiTags);
+          closeModal();
+          openManageAITagsModal();
+        });
+      });
+    }
+
+    /* ==========================================================================
+       12. MEJORA 3: MÓDULO 2 (CRM MUSICAL — FILTROS CON VISTA AMPLIA + ISO PAÍSES)
+       ========================================================================== */
+    function getPitchCountForContact(contactId) {
+      return state.musicPitches.filter((p) => p.contactId === contactId).length;
+    }
+
+    function getPitchOrdinalForContact(pitch) {
+      const list = state.musicPitches
+        .filter((p) => p.contactId === pitch.contactId)
+        .sort((a, b) => (a.contactDate || a.createdAt || '').localeCompare(b.contactDate || b.createdAt || ''));
+      const idx = list.findIndex((p) => p.id === pitch.id);
+      return idx >= 0 ? idx + 1 : 1;
+    }
+
+    function isPitchFollowUpDue(pitch) {
+      if (pitch.stage !== 'Contactado' || pitch.replied) return false;
+      const elapsed = daysSince(pitch.contactDate);
+      return elapsed !== null && elapsed >= 10;
+    }
+
+    function hasActiveCRMFilters() {
+      return Boolean(
+        state.ui.crmSearch.trim() ||
+        state.ui.crmFilterType !== 'all' ||
+        state.ui.crmFilterCountry !== 'all' ||
+        state.ui.crmFilterStage !== 'all' ||
+        state.ui.crmFilterFollowUp
+      );
+    }
+
+    function buildCountryOptionsHtml(selectedCountry, includeAllOption = false) {
+      const usedCountries = Array.from(new Set(
+        state.musicContacts.map((c) => c.country).filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b, 'es'));
+
+      let html = '';
+      if (includeAllOption) {
+        html += `<option value="all" ${selectedCountry === 'all' ? 'selected' : ''}>🌍 Todos los países</option>`;
+        if (usedCountries.length > 0) {
+          html += `<optgroup label="Países con registros">
+            ${usedCountries.map((co) => `<option value="${escapeHtml(co)}" ${selectedCountry === co ? 'selected' : ''}>${escapeHtml(co)}</option>`).join('')}
+          </optgroup>`;
+        }
+        html += `<optgroup label="Todos los países (ISO 3166-1)">
+          ${ISO_COUNTRIES.map((co) => `<option value="${escapeHtml(co)}" ${selectedCountry === co ? 'selected' : ''}>${escapeHtml(co)}</option>`).join('')}
+        </optgroup>`;
+      } else {
+        html += `<option value="">— Seleccionar país (ISO 3166-1) —</option>`;
+        html += ISO_COUNTRIES.map((co) => `<option value="${escapeHtml(co)}" ${selectedCountry === co ? 'selected' : ''}>${escapeHtml(co)}</option>`).join('');
+      }
+      return html;
+    }
+
+    function renderCRMModule(container) {
+      const totalPitches = state.musicPitches.length;
+      const repliedCount = state.musicPitches.filter((p) => p.replied).length;
+      const replyPct = totalPitches ? Math.round((repliedCount / totalPitches) * 100) : 0;
+      const winsCount = state.musicPitches.filter((p) => p.outcome === 'Firmado' || p.outcome === 'Tocado en Set / Radio').length;
+      const followUpsCount = state.musicPitches.filter(isPitchFollowUpDue).length;
+
+      const fSearch = state.ui.crmSearch.trim().toLowerCase();
+      const fType = state.ui.crmFilterType;
+      const fCountry = state.ui.crmFilterCountry;
+      const fStage = state.ui.crmFilterStage;
+      const fFollow = state.ui.crmFilterFollowUp;
+      const filtersActive = hasActiveCRMFilters();
+
+      const filteredPitches = state.musicPitches.filter((p) => {
+        const c = state.musicContacts.find((x) => x.id === p.contactId);
+        if (fType !== 'all' && (!c || c.entityType !== fType)) return false;
+        if (fCountry !== 'all' && (!c || c.country !== fCountry)) return false;
+        if (fStage !== 'all' && p.stage !== fStage) return false;
+        if (fFollow && !isPitchFollowUpDue(p)) return false;
+        if (fSearch) {
+          const hay = `${p.itemName || ''} ${c?.contactName || ''} ${c?.organization || ''} ${p.feedback || ''} ${p.aiLearnings || ''}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      // Auto-display Wide Filtered View when any filter is active (unless user explicitly chose directory)
+      const effectiveView = (filtersActive && state.ui.crmView === 'pipeline') ? 'wide' : state.ui.crmView;
+
+      container.innerHTML = `
+        <section class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Pitches</div><div class="kpi-value">${totalPitches}</div></div>
+          <div class="kpi-card"><div class="kpi-label">% Respuesta</div><div class="kpi-value" style="color:var(--accent);">${replyPct}%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Firmados / Tocados</div><div class="kpi-value" style="color:var(--success);">${winsCount}</div></div>
+          <div class="kpi-card ${followUpsCount > 0 ? 'alert' : ''}" id="kpiFollowUpCard" style="cursor:pointer;">
+            <div class="kpi-label">Follow-up (≥10d)</div>
+            <div class="kpi-value" style="color:${followUpsCount > 0 ? 'var(--warning)' : 'var(--text-primary)'};">${followUpsCount}</div>
+          </div>
+        </section>
+
+        <section class="module-header">
+          <div class="header-row">
+            <button class="btn ${effectiveView === 'pipeline' ? 'btn-primary' : 'btn-secondary'}" id="crmViewPipelineBtn">Pipeline</button>
+            <button class="btn ${effectiveView === 'wide' ? 'btn-primary' : 'btn-secondary'}" id="crmViewWideBtn">Vista Amplia</button>
+            <button class="btn ${effectiveView === 'directory' ? 'btn-primary' : 'btn-secondary'}" id="crmViewDirBtn">Stakeholders (${state.musicContacts.length})</button>
+            <button class="btn btn-secondary" id="newContactBtn">+ Contacto</button>
+            <button class="btn btn-primary" id="newPitchBtn">+ Nuevo Pitch</button>
+            <button class="btn btn-secondary" id="exportCsvBtn">📊 CSV</button>
+          </div>
+          <div class="header-row">
+            <input type="search" id="crmSearchInput" class="input grow" placeholder="Buscar track, sello, DJ, feedback..." value="${escapeHtml(state.ui.crmSearch)}" />
+            <select id="crmFilterType" class="select" style="width:auto;min-width:155px;">
+              <option value="all" ${fType === 'all' ? 'selected' : ''}>Todos los tipos</option>
+              <option value="Sello Discográfico" ${fType === 'Sello Discográfico' ? 'selected' : ''}>Sello Discográfico</option>
+              <option value="DJ" ${fType === 'DJ' ? 'selected' : ''}>DJ</option>
+            </select>
+            <select id="crmFilterCountry" class="select" style="width:auto;min-width:180px;">
+              ${buildCountryOptionsHtml(fCountry, true)}
+            </select>
+            <select id="crmFilterStage" class="select" style="width:auto;min-width:150px;">
+              <option value="all" ${fStage === 'all' ? 'selected' : ''}>Todas las etapas</option>
+              ${CRM_STAGES.map((s) => `<option value="${s}" ${fStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button class="pill ${fFollow ? 'active' : ''}" id="crmFilterFollowBtn">⏰ Solo Follow-up (≥10d)</button>
+          </div>
+        </section>
+
+        ${filtersActive ? `
+          <div class="filter-status-bar">
+            <span style="font-weight:700;">🔎 Mostrando ${filteredPitches.length} de ${totalPitches} envíos (elementos fuera del filtro ocultos)</span>
+            <button class="btn btn-sm btn-primary" id="clearCrmFiltersBtn">Limpiar filtros</button>
+          </div>
+        ` : ''}
+
+        ${effectiveView === 'wide'
+          ? renderCRMWideGrid(filteredPitches)
+          : effectiveView === 'pipeline'
+            ? renderCRMPipeline(filteredPitches, filtersActive)
+            : renderCRMDirectory()}
+      `;
+
+      // Bind CRM events
+      document.getElementById('crmViewPipelineBtn').addEventListener('click', () => { state.ui.crmView = 'pipeline'; renderApp(); });
+      document.getElementById('crmViewWideBtn').addEventListener('click', () => { state.ui.crmView = 'wide'; renderApp(); });
+      document.getElementById('crmViewDirBtn').addEventListener('click', () => { state.ui.crmView = 'directory'; renderApp(); });
+      document.getElementById('newContactBtn').addEventListener('click', () => openContactModal(null));
+      document.getElementById('newPitchBtn').addEventListener('click', () => openPitchModal(null, null));
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCRMToCSV);
+      document.getElementById('kpiFollowUpCard').addEventListener('click', () => { state.ui.crmFilterFollowUp = !state.ui.crmFilterFollowUp; renderApp(); });
+
+      document.getElementById('crmSearchInput').addEventListener('input', (e) => {
+        state.ui.crmSearch = e.target.value;
+        renderApp();
+        const inp = document.getElementById('crmSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      document.getElementById('crmFilterType').addEventListener('change', (e) => { state.ui.crmFilterType = e.target.value; renderApp(); });
+      document.getElementById('crmFilterCountry').addEventListener('change', (e) => { state.ui.crmFilterCountry = e.target.value; renderApp(); });
+      document.getElementById('crmFilterStage').addEventListener('change', (e) => { state.ui.crmFilterStage = e.target.value; renderApp(); });
+      document.getElementById('crmFilterFollowBtn').addEventListener('click', () => { state.ui.crmFilterFollowUp = !state.ui.crmFilterFollowUp; renderApp(); });
+      document.getElementById('clearCrmFiltersBtn')?.addEventListener('click', () => {
+        state.ui.crmSearch = '';
+        state.ui.crmFilterType = 'all';
+        state.ui.crmFilterCountry = 'all';
+        state.ui.crmFilterStage = 'all';
+        state.ui.crmFilterFollowUp = false;
+        renderApp();
+      });
+
+      container.querySelectorAll('[data-jump-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          container.querySelector(`[data-stage-idx="${btn.dataset.jumpStage}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+        });
+      });
+
+      container.querySelectorAll('[data-pitch-edit]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const pitch = state.musicPitches.find((p) => p.id === el.dataset.pitchEdit);
+          if (pitch) openPitchModal(pitch, pitch.contactId);
+        });
+      });
+
+      container.querySelectorAll('[data-pitch-move]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const [id, newStage] = btn.dataset.pitchMove.split('|');
+          await movePitchStage(id, newStage);
+        });
+      });
+
+      container.querySelectorAll('[data-pitch-stage-select]').forEach((sel) => {
+        sel.addEventListener('change', async (e) => movePitchStage(sel.dataset.pitchStageSelect, e.target.value));
+      });
+
+      container.querySelectorAll('[data-contact-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = state.musicContacts.find((x) => x.id === btn.dataset.contactOpen);
+          if (c) openContactDetailModal(c);
+        });
+      });
+
+      container.querySelectorAll('[data-contact-new-pitch]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPitchModal(null, btn.dataset.contactNewPitch);
+        });
+      });
+    }
+
+    function renderCRMWideGrid(pitches) {
+      if (pitches.length === 0) {
+        return '<div class="card empty-state">No hay envíos que coincidan con los filtros seleccionados.</div>';
+      }
+      return `
+        <section class="wide-cards-grid">
+          ${pitches.map((p) => {
+            const c = state.musicContacts.find((x) => x.id === p.contactId);
+            const ordinal = getPitchOrdinalForContact(p);
+            const elapsed = daysSince(p.contactDate);
+            const followUp = isPitchFollowUpDue(p);
+            return `
+              <article class="card" style="gap:10px;">
+                <div class="header-row" style="justify-content:space-between;">
+                  <div class="tag-list">
+                    <span class="tag tag-purple">${escapeHtml(p.submissionType || 'Track')}</span>
+                    <span class="tag tag-accent">${ordinal}º envío</span>
+                    ${c?.entityType ? `<span class="tag">${escapeHtml(c.entityType)}</span>` : ''}
+                    ${followUp ? `<span class="tag tag-warning">⏰ Follow-up · ${elapsed}d</span>` : ''}
+                    ${p.outcome ? `<span class="tag ${p.outcome === 'Rechazado' ? 'tag-danger' : 'tag-success'}">${escapeHtml(p.outcome)}</span>` : ''}
+                  </div>
+                </div>
+                <div>
+                  <div class="card-title" style="font-size:17px;">${escapeHtml(p.itemName)}</div>
+                  <div class="card-meta" style="margin-top:4px;font-size:13px;">
+                    <span><strong>${escapeHtml(c?.organization || '—')}</strong> (${escapeHtml(c?.contactName || 'Sin contacto')})</span>
+                    ${c?.country ? `<span>· 🌍 ${escapeHtml(c.country)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="card-meta" style="font-size:13px;">
+                  <span>📅 Enviado: ${escapeHtml(p.contactDate || '—')}</span>
+                  <span>· Respuesta: <strong>${p.replied ? 'Sí' : 'No'}</strong></span>
+                  ${isValidHttpUrl(p.directLink) ? `<a href="${escapeHtml(p.directLink)}" target="_blank" rel="noopener noreferrer">· 🔗 Abrir enlace</a>` : ''}
+                </div>
+                ${p.feedback ? `<div style="background:var(--bg-input);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Feedback:</strong> ${escapeHtml(p.feedback)}</div>` : ''}
+                ${p.aiLearnings ? `<div style="background:var(--purple-soft);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Aprendizajes IA:</strong> ${escapeHtml(p.aiLearnings)}</div>` : ''}
+                <div class="card-controls">
+                  <select class="select" data-pitch-stage-select="${escapeHtml(p.id)}" aria-label="Etapa">
+                    ${CRM_STAGES.map((s) => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                  <button class="btn btn-sm btn-secondary" data-pitch-edit="${escapeHtml(p.id)}">Editar</button>
+                  ${c ? `<button class="btn btn-sm btn-primary" data-contact-new-pitch="${escapeHtml(c.id)}">+ Pitch</button>` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderCRMPipeline(pitches, hideEmptyCols) {
+      const stagesToShow = hideEmptyCols
+        ? CRM_STAGES.filter((st) => pitches.some((p) => p.stage === st))
+        : CRM_STAGES;
+
+      if (stagesToShow.length === 0) {
+        return '<div class="card empty-state">Sin resultados para los filtros actuales.</div>';
+      }
+
+      return `
+        <div class="column-jump-pills">
+          ${stagesToShow.map((st, idx) => `<button class="pill" data-jump-stage="${idx}">${st}</button>`).join('')}
+        </div>
+        <section class="crm-pipeline">
+          ${stagesToShow.map((stage, idx) => {
+            const list = pitches.filter((p) => p.stage === stage);
+            const fullIdx = CRM_STAGES.indexOf(stage);
+            const prev = fullIdx > 0 ? CRM_STAGES[fullIdx - 1] : null;
+            const next = fullIdx < CRM_STAGES.length - 1 ? CRM_STAGES[fullIdx + 1] : null;
+            return `
+              <div class="kanban-col" data-stage-idx="${idx}">
+                <div class="kanban-col-header">
+                  <span>${stage}</span>
+                  <span class="col-count">${list.length}</span>
+                </div>
+                <div class="kanban-col-body">
+                  ${list.length === 0 ? '<div class="empty-state">Sin pitches</div>' : list.map((p) => {
+                    const c = state.musicContacts.find((x) => x.id === p.contactId);
+                    const ordinal = getPitchOrdinalForContact(p);
+                    const elapsed = daysSince(p.contactDate);
+                    const followUp = isPitchFollowUpDue(p);
+                    return `
+                      <article class="card">
+                        <div style="cursor:pointer;" data-pitch-edit="${escapeHtml(p.id)}">
+                          <div class="tag-list" style="margin-bottom:6px;">
+                            <span class="tag tag-purple">${escapeHtml(p.submissionType || 'Track')}</span>
+                            <span class="tag tag-accent">${ordinal}º envío</span>
+                            ${followUp ? `<span class="tag tag-warning">⏰ ${elapsed}d</span>` : ''}
+                            ${p.outcome ? `<span class="tag ${p.outcome === 'Rechazado' ? 'tag-danger' : 'tag-success'}">${escapeHtml(p.outcome)}</span>` : ''}
+                          </div>
+                          <div class="card-title">${escapeHtml(p.itemName)}</div>
+                          <div class="card-meta" style="margin-top:4px;">
+                            <span>👤 ${escapeHtml(c ? (c.organization || c.contactName) : 'Sin contacto')}</span>
+                            ${c?.country ? `<span>· ${escapeHtml(c.country)}</span>` : ''}
+                          </div>
+                        </div>
+                        <div class="card-controls">
+                          <button class="move-btn" ${!prev ? 'disabled' : `data-pitch-move="${escapeHtml(p.id)}|${prev}"`}>←</button>
+                          <select class="select" data-pitch-stage-select="${escapeHtml(p.id)}">
+                            ${CRM_STAGES.map((s) => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                          </select>
+                          <button class="move-btn" ${!next ? 'disabled' : `data-pitch-move="${escapeHtml(p.id)}|${next}"`}>→</button>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderCRMDirectory() {
+      const fType = state.ui.crmFilterType;
+      const fCountry = state.ui.crmFilterCountry;
+      const fSearch = state.ui.crmSearch.trim().toLowerCase();
+
+      const contacts = state.musicContacts.filter((c) => {
+        if (fType !== 'all' && c.entityType !== fType) return false;
+        if (fCountry !== 'all' && c.country !== fCountry) return false;
+        if (fSearch) {
+          const hay = `${c.contactName || ''} ${c.organization || ''} ${c.country || ''} ${c.email || ''}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Organización / Alias</th><th>Contacto</th><th>Tipo</th><th>País</th><th>Envíos</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              ${contacts.length === 0 ? `<tr><td colspan="6" class="empty-state">No hay stakeholders con estos filtros.</td></tr>` : contacts.map((c) => `
+                <tr>
+                  <td><strong>${escapeHtml(c.organization || '—')}</strong></td>
+                  <td>${escapeHtml(c.contactName)}</td>
+                  <td><span class="tag tag-accent">${escapeHtml(c.entityType)}</span></td>
+                  <td>${escapeHtml(c.country || '—')}</td>
+                  <td><span class="tag">${getPitchCountForContact(c.id)} envío(s)</span></td>
+                  <td style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-secondary" data-contact-open="${escapeHtml(c.id)}">Historial</button>
+                    <button class="btn btn-sm btn-primary" data-contact-new-pitch="${escapeHtml(c.id)}">+ Pitch</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function movePitchStage(id, newStage) {
+      const pitch = state.musicPitches.find((p) => p.id === id);
+      if (!pitch || pitch.stage === newStage) return;
+      pitch.stage = newStage;
+      pitch.updatedAt = nowISO();
+      await dbPut('music_pitches', pitch);
+      renderApp();
+    }
+
+    function openContactModal(contact) {
+      const isEdit = Boolean(contact);
+      openModal(
+        isEdit ? 'Editar Stakeholder' : 'Nuevo Stakeholder (Sello / DJ)',
+        `
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Nombre del contacto / A&R *</label>
+              <input type="text" id="cName" class="input" value="${escapeHtml(contact?.contactName || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo</label>
+              <select id="cType" class="select">
+                <option value="Sello Discográfico" ${(contact?.entityType || '') === 'Sello Discográfico' ? 'selected' : ''}>Sello Discográfico</option>
+                <option value="DJ" ${(contact?.entityType || '') === 'DJ' ? 'selected' : ''}>DJ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Sello / Alias del DJ</label>
+              <input type="text" id="cOrg" class="input" value="${escapeHtml(contact?.organization || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">País (ISO 3166-1)</label>
+              <select id="cCountry" class="select">
+                ${buildCountryOptionsHtml(contact?.country || '', false)}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" id="cEmail" class="input" value="${escapeHtml(contact?.email || '')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas generales</label>
+            <textarea id="cNotes" class="textarea">${escapeHtml(contact?.notes || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const contactName = document.getElementById('cName').value.trim();
+          if (!contactName) { showToast('El nombre es obligatorio.', 'warning'); return false; }
+          const now = nowISO();
+          const item = {
+            id: contact ? contact.id : generateId(),
+            contactName,
+            entityType: document.getElementById('cType').value,
+            organization: document.getElementById('cOrg').value.trim(),
+            email: document.getElementById('cEmail').value.trim(),
+            country: document.getElementById('cCountry').value,
+            notes: document.getElementById('cNotes').value,
+            createdAt: contact ? contact.createdAt : now,
+            updatedAt: now
+          };
+          if (isEdit) {
+            const idx = state.musicContacts.findIndex((c) => c.id === item.id);
+            if (idx >= 0) state.musicContacts[idx] = item;
+          } else {
+            state.musicContacts.push(item);
+          }
+          await dbPut('music_contacts', item);
+          renderApp();
+          showToast('Contacto guardado.', 'success');
+          return true;
+        },
+        isEdit ? { label: 'Eliminar', onClick: () => scheduleSafeDelete('music_contacts', 'musicContacts', contact, contact.organization || contact.contactName) } : null
+      );
+    }
+
+    function openContactDetailModal(contact) {
+      const history = state.musicPitches
+        .filter((p) => p.contactId === contact.id)
+        .sort((a, b) => (b.contactDate || '').localeCompare(a.contactDate || ''));
+
+      openModal(`👤 ${contact.organization || contact.contactName}`, `
+        <div class="card" style="background:var(--bg-input);">
+          <div><strong>Contacto:</strong> ${escapeHtml(contact.contactName)} (${escapeHtml(contact.entityType)})</div>
+          <div><strong>País:</strong> ${escapeHtml(contact.country || '—')} · <strong>Email:</strong> ${escapeHtml(contact.email || '—')}</div>
+          ${contact.notes ? `<div style="font-size:13px;color:var(--text-secondary);">${escapeHtml(contact.notes)}</div>` : ''}
+          <div class="header-row" style="margin-top:6px;">
+            <button type="button" class="btn btn-sm btn-secondary" id="editThisContactBtn">Editar perfil</button>
+            <button type="button" class="btn btn-sm btn-primary" id="newPitchForThisContactBtn">+ Nuevo pitch para este contacto</button>
+          </div>
+        </div>
+        <div style="font-weight:700;">Historial de Envíos (${history.length})</div>
+        ${history.length === 0 ? '<div class="empty-state">Sin envíos previos.</div>' : history.map((p, i) => `
+          <div class="card" style="background:var(--bg-input);">
+            <div class="header-row" style="justify-content:space-between;">
+              <strong>${history.length - i}º · ${escapeHtml(p.itemName)}</strong>
+              <span class="tag tag-accent">${escapeHtml(p.stage)}</span>
+            </div>
+            <div class="card-meta">
+              <span>${escapeHtml(p.submissionType)} · 📅 ${escapeHtml(p.contactDate || '—')}</span>
+              ${p.outcome ? `<span>· <strong>${escapeHtml(p.outcome)}</strong></span>` : ''}
+            </div>
+            ${isValidHttpUrl(p.directLink) ? `<a href="${escapeHtml(p.directLink)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;">🔗 Abrir enlace directo</a>` : ''}
+          </div>
+        `).join('')}
+      `, null);
+
+      document.getElementById('editThisContactBtn').addEventListener('click', () => { closeModal(); openContactModal(contact); });
+      document.getElementById('newPitchForThisContactBtn').addEventListener('click', () => { closeModal(); openPitchModal(null, contact.id); });
+    }
+
+    function openPitchModal(pitch, preselectedContactId) {
+      const isEdit = Boolean(pitch);
+      if (state.musicContacts.length === 0) {
+        showToast('Primero crea un Stakeholder (Sello o DJ).', 'warning');
+        openContactModal(null);
+        return;
+      }
+      const selContactId = pitch ? pitch.contactId : (preselectedContactId || state.musicContacts[0].id);
+
+      openModal(
+        isEdit ? 'Editar Pitch' : 'Nuevo Pitch Musical',
+        `
+          <div class="form-group">
+            <label class="form-label">Stakeholder (Sello / DJ) *</label>
+            <select id="pContact" class="select">
+              ${state.musicContacts.map((c) => `
+                <option value="${escapeHtml(c.id)}" ${c.id === selContactId ? 'selected' : ''}>
+                  ${escapeHtml(c.organization ? `${c.organization} (${c.contactName})` : c.contactName)} · ${escapeHtml(c.country || 'Sin país')}
+                </option>
+              `).join('')}
+            </select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Tipo de envío</label>
+              <select id="pSubType" class="select">
+                <option value="Track" ${(pitch?.submissionType || 'Track') === 'Track' ? 'selected' : ''}>Track</option>
+                <option value="Playlist" ${(pitch?.submissionType || '') === 'Playlist' ? 'selected' : ''}>Playlist</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nombre del Track / Playlist *</label>
+              <input type="text" id="pItemName" class="input" value="${escapeHtml(pitch?.itemName || '')}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enlace directo (SoundCloud, Dropbox, Drive)</label>
+            <input type="url" id="pLink" class="input" value="${escapeHtml(pitch?.directLink || '')}" placeholder="https://..." />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Etapa</label>
+              <select id="pStage" class="select">
+                ${CRM_STAGES.map((s) => `<option value="${s}" ${(pitch?.stage || 'Prospecto') === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha de envío</label>
+              <input type="date" id="pDate" class="input" value="${escapeHtml(pitch?.contactDate || todayLocalStr())}" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Plantilla usada</label>
+              <input type="text" id="pTemplate" class="input" value="${escapeHtml(pitch?.pitchTemplate || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">¿Respondió?</label>
+              <select id="pReplied" class="select">
+                <option value="false" ${!pitch?.replied ? 'selected' : ''}>No</option>
+                <option value="true" ${pitch?.replied ? 'selected' : ''}>Sí</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Resultado (Cierre)</label>
+            <select id="pOutcome" class="select">
+              <option value="">— Pendiente —</option>
+              ${CRM_OUTCOMES.map((o) => `<option value="${o}" ${pitch?.outcome === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Feedback</label>
+            <textarea id="pFeedback" class="textarea" rows="3">${escapeHtml(pitch?.feedback || '')}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Aprendizajes (Campo libre para IA)</label>
+            <textarea id="pLearnings" class="textarea" rows="3">${escapeHtml(pitch?.aiLearnings || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const itemName = document.getElementById('pItemName').value.trim();
+          if (!itemName) { showToast('El nombre del track/playlist es obligatorio.', 'warning'); return false; }
+          const directLink = document.getElementById('pLink').value.trim();
+          if (directLink && !isValidHttpUrl(directLink)) { showToast('El enlace debe iniciar con https:// o http://', 'warning'); return false; }
+
+          let stage = document.getElementById('pStage').value;
+          const replied = document.getElementById('pReplied').value === 'true';
+          const outcome = document.getElementById('pOutcome').value || null;
+          if (outcome) stage = 'Cierre';
+          else if (replied && (stage === 'Prospecto' || stage === 'Contactado')) stage = 'En Conversación';
+
+          const now = nowISO();
+          const item = {
+            id: pitch ? pitch.id : generateId(),
+            contactId: document.getElementById('pContact').value,
+            submissionType: document.getElementById('pSubType').value,
+            itemName,
+            directLink,
+            stage,
+            contactDate: document.getElementById('pDate').value,
+            pitchTemplate: document.getElementById('pTemplate').value.trim(),
+            replied,
+            feedback: document.getElementById('pFeedback').value,
+            outcome,
+            aiLearnings: document.getElementById('pLearnings').value,
+            createdAt: pitch ? pitch.createdAt : now,
+            updatedAt: now
+          };
+
+          if (isEdit) {
+            const idx = state.musicPitches.findIndex((p) => p.id === item.id);
+            if (idx >= 0) state.musicPitches[idx] = item;
+          } else {
+            state.musicPitches.push(item);
+          }
+          await dbPut('music_pitches', item);
+          renderApp();
+          showToast('Pitch guardado.', 'success');
+          return true;
+        },
+        isEdit ? { label: 'Eliminar', onClick: () => scheduleSafeDelete('music_pitches', 'musicPitches', pitch, pitch.itemName) } : null
+      );
+    }
+
+    function escapeCSVCell(val) {
+      let str = val === null || val === undefined ? '' : String(val);
+      if (/^[=+\-@]/.test(str)) str = "'" + str;
+      if (/[",\r\n]/.test(str)) str = '"' + str.replace(/"/g, '""') + '"';
+      return str;
+    }
+
+    function exportCRMToCSV() {
+      const headers = [
+        'PitchID', 'Contacto', 'TipoEntidad', 'Organizacion_Alias', 'Email', 'Pais',
+        'TotalEnviosContacto', 'TipoEnvio', 'NombreTrack_Playlist', 'EnlaceDirecto',
+        'Etapa', 'FechaEnvio', 'Plantilla', 'Respondio', 'Feedback', 'Resultado', 'AprendizajesIA'
+      ];
+      const rows = state.musicPitches.map((p) => {
+        const c = state.musicContacts.find((x) => x.id === p.contactId) || {};
+        return [
+          p.id, c.contactName || '', c.entityType || '', c.organization || '', c.email || '', c.country || '',
+          getPitchCountForContact(p.contactId), p.submissionType || '', p.itemName || '', p.directLink || '',
+          p.stage || '', p.contactDate || '', p.pitchTemplate || '', p.replied ? 'Sí' : 'No',
+          p.feedback || '', p.outcome || '', p.aiLearnings || ''
+        ].map(escapeCSVCell).join(',');
+      });
+      downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\r\n'), `crm-musical-${todayLocalStr()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV exportado (UTF-8 con BOM).', 'success');
+    }
+
+    /* ==========================================================================
+       13. MÓDULO 3: MAESTRÍA (GESTIÓN ACADÉMICA POR SPRINTS)
+       ========================================================================== */
+    function getDeliverableUrgency(dueDate, completed) {
+      if (completed) return { cls: '', badge: 'Completado', tagCls: 'tag-success' };
+      const left = daysFromToday(dueDate);
+      if (left === null) return { cls: '', badge: 'Sin fecha', tagCls: '' };
+      if (left < 0) return { cls: 'urg-red', badge: `Vencido (${Math.abs(left)}d)`, tagCls: 'tag-danger' };
+      if (left <= 2) return { cls: 'urg-red', badge: left === 0 ? 'Vence HOY' : `En ${left}d`, tagCls: 'tag-danger' };
+      if (left <= 4) return { cls: 'urg-amber', badge: `En ${left}d`, tagCls: 'tag-warning' };
+      if (left <= 7) return { cls: 'urg-green', badge: `En ${left}d`, tagCls: 'tag-success' };
+      return { cls: '', badge: dueDate, tagCls: '' };
+    }
+
+    function renderMastersModule(container) {
+      const courses = state.settings.mastersCatalog.courses || [];
+      const upcoming = state.mastersDeliverables
+        .filter((d) => !d.completed && daysFromToday(d.dueDate) !== null && daysFromToday(d.dueDate) <= 7)
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+      container.innerHTML = `
+        <section class="module-header">
+          <div class="header-row" style="justify-content:space-between;">
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);">Maestría Activa</div>
+              <div style="font-size:18px;font-weight:800;">🎓 ${escapeHtml(state.settings.activeMasterName)}</div>
+            </div>
+            <div class="header-row">
+              <button class="btn btn-secondary" id="manageCatalogBtn">📚 Cursos / Módulos</button>
+              <button class="btn btn-primary" id="newDeliverableBtn">+ Entregable</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="upcoming-widget">
+          <h3 class="upcoming-title">
+            <span>⏳ Próximos Vencimientos (≤ 7 días)</span>
+            <span class="col-count">${upcoming.length}</span>
+          </h3>
+          ${upcoming.length === 0 ? '<div class="empty-state">No tienes entregables pendientes para los próximos 7 días.</div>' : upcoming.map((d) => renderDeliverableRow(d, true)).join('')}
+        </section>
+
+        <section>
+          ${courses.map((course) => {
+            const isCourseCollapsed = Boolean(state.ui.collapsedCourses[course.id]);
+            const courseDelivs = state.mastersDeliverables.filter((d) => d.courseId === course.id);
+            const coursePct = courseDelivs.length ? Math.round((courseDelivs.filter((d) => d.completed).length / courseDelivs.length) * 100) : 0;
+
+            return `
+              <div class="accordion-group">
+                <button class="accordion-header" data-toggle-course="${escapeHtml(course.id)}">
+                  <span>${isCourseCollapsed ? '▶' : '▼'} ${escapeHtml(course.name)}</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:12px;color:var(--text-secondary);">${coursePct}%</span>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${coursePct}%;"></div></div>
+                  </div>
+                </button>
+                <div class="accordion-body ${isCourseCollapsed ? 'collapsed' : ''}">
+                  ${(course.modules || []).map((mod) => {
+                    const isModCollapsed = Boolean(state.ui.collapsedModules[mod.id]);
+                    const modDelivs = state.mastersDeliverables.filter((d) => d.moduleId === mod.id);
+                    const modDone = modDelivs.filter((d) => d.completed).length;
+                    const modPct = modDelivs.length ? Math.round((modDone / modDelivs.length) * 100) : 0;
+
+                    const weekMap = new Map();
+                    modDelivs.forEach((d) => {
+                      const wk = String(d.weekNumber || '1');
+                      if (!weekMap.has(wk)) weekMap.set(wk, []);
+                      weekMap.get(wk).push(d);
+                    });
+                    const weeks = Array.from(weekMap.keys()).sort((a, b) => Number(a) - Number(b));
+
+                    return `
+                      <div class="module-block">
+                        <button class="module-block-header" data-toggle-mod="${escapeHtml(mod.id)}">
+                          <span>${isModCollapsed ? '▸' : '▾'} ${escapeHtml(mod.name)}</span>
+                          <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="font-size:12px;color:var(--text-secondary);">${modDone}/${modDelivs.length} (${modPct}%)</span>
+                            <div class="progress-bar"><div class="progress-fill" style="width:${modPct}%;"></div></div>
+                          </div>
+                        </button>
+                        <div class="${isModCollapsed ? 'hidden' : ''}">
+                          ${weeks.length === 0 ? '<div class="empty-state" style="padding:12px;">Sin entregables.</div>' : weeks.map((wk) => {
+                            const wkItems = weekMap.get(wk).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+                            const wkPct = Math.round((wkItems.filter((x) => x.completed).length / wkItems.length) * 100);
+                            return `
+                              <div class="week-block">
+                                <div class="week-header">
+                                  <span>Semana ${escapeHtml(wk)}</span>
+                                  <div style="display:flex;align-items:center;gap:8px;">
+                                    <span>${wkPct}%</span>
+                                    <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:${wkPct}%;"></div></div>
+                                  </div>
+                                </div>
+                                ${wkItems.map((d) => renderDeliverableRow(d, false)).join('')}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+      document.getElementById('manageCatalogBtn').addEventListener('click', openMastersCatalogModal);
+      document.getElementById('newDeliverableBtn').addEventListener('click', () => openDeliverableModal(null));
+
+      container.querySelectorAll('[data-toggle-course]').forEach((btn) => {
+        btn.addEventListener('click', () => { state.ui.collapsedCourses[btn.dataset.toggleCourse] = !state.ui.collapsedCourses[btn.dataset.toggleCourse]; renderApp(); });
+      });
+      container.querySelectorAll('[data-toggle-mod]').forEach((btn) => {
+        btn.addEventListener('click', () => { state.ui.collapsedModules[btn.dataset.toggleMod] = !state.ui.collapsedModules[btn.dataset.toggleMod]; renderApp(); });
+      });
+      container.querySelectorAll('[data-deliv-check]').forEach((chk) => {
+        chk.addEventListener('change', async () => {
+          const item = state.mastersDeliverables.find((d) => d.id === chk.dataset.delivCheck);
+          if (item) {
+            item.completed = chk.checked;
+            item.updatedAt = nowISO();
+            await dbPut('masters_deliverables', item);
+            renderApp();
+          }
+        });
+      });
+      container.querySelectorAll('[data-deliv-edit]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = state.mastersDeliverables.find((d) => d.id === el.dataset.delivEdit);
+          if (item) openDeliverableModal(item);
+        });
+      });
+    }
+
+    function renderDeliverableRow(d, showContext) {
+      const urg = getDeliverableUrgency(d.dueDate, d.completed);
+      let contextText = '';
+      if (showContext) {
+        const course = (state.settings.mastersCatalog.courses || []).find((c) => c.id === d.courseId);
+        const mod = course ? (course.modules || []).find((m) => m.id === d.moduleId) : null;
+        contextText = [course?.name, mod?.name, `Sem. ${d.weekNumber}`].filter(Boolean).join(' · ');
+      }
+      return `
+        <div class="deliverable-row ${urg.cls} ${d.completed ? 'completed' : ''}">
+          <input type="checkbox" class="touch-check" data-deliv-check="${escapeHtml(d.id)}" ${d.completed ? 'checked' : ''} />
+          <div style="flex:1;cursor:pointer;" data-deliv-edit="${escapeHtml(d.id)}">
+            <div class="deliv-name" style="font-weight:600;">${escapeHtml(d.title)}</div>
+            <div class="card-meta" style="margin-top:3px;">
+              <span class="tag ${urg.tagCls}">${escapeHtml(urg.badge)}</span>
+              <span class="tag" style="opacity:0.85;">Prioridad: ${escapeHtml(d.priority || 'Media')}</span>
+              ${contextText ? `<span>${escapeHtml(contextText)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMastersCatalogModal() {
+      const courses = state.settings.mastersCatalog.courses || [];
+      openModal('📚 Cursos y Módulos', `
+        <div class="header-row">
+          <input type="text" id="newCourseName" class="input grow" placeholder="Nombre del nuevo curso..." />
+          <button type="button" class="btn btn-primary" id="addCourseBtn">+ Curso</button>
+        </div>
+        ${courses.map((c) => `
+          <div class="card" style="background:var(--bg-input);">
+            <input type="text" class="input" data-rename-course="${escapeHtml(c.id)}" value="${escapeHtml(c.name)}" />
+            <div style="padding-left:12px;display:flex;flex-direction:column;gap:6px;">
+              ${(c.modules || []).map((m) => `
+                <input type="text" class="input" data-rename-mod="${escapeHtml(c.id)}|${escapeHtml(m.id)}" value="${escapeHtml(m.name)}" style="min-height:38px;" />
+              `).join('')}
+              <div class="header-row">
+                <input type="text" class="input grow" data-new-mod-input="${escapeHtml(c.id)}" placeholder="Nuevo módulo..." style="min-height:38px;" />
+                <button type="button" class="btn btn-sm btn-secondary" data-add-mod-btn="${escapeHtml(c.id)}">+ Módulo</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `, 'Guardar', async () => {
+        document.querySelectorAll('[data-rename-course]').forEach((inp) => {
+          const c = courses.find((x) => x.id === inp.dataset.renameCourse);
+          if (c && inp.value.trim()) c.name = inp.value.trim();
+        });
+        document.querySelectorAll('[data-rename-mod]').forEach((inp) => {
+          const [cid, mid] = inp.dataset.renameMod.split('|');
+          const c = courses.find((x) => x.id === cid);
+          const m = c ? (c.modules || []).find((x) => x.id === mid) : null;
+          if (m && inp.value.trim()) m.name = inp.value.trim();
+        });
+        await saveSetting('mastersCatalog', { courses });
+        renderApp();
+        showToast('Catálogo actualizado.', 'success');
+        return true;
+      });
+
+      document.getElementById('addCourseBtn').addEventListener('click', async () => {
+        const name = document.getElementById('newCourseName').value.trim();
+        if (!name) return;
+        courses.push({ id: generateId(), name, modules: [{ id: generateId(), name: 'Módulo 1' }] });
+        await saveSetting('mastersCatalog', { courses });
+        closeModal();
+        openMastersCatalogModal();
+        renderApp();
+      });
+
+      document.querySelectorAll('[data-add-mod-btn]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.dataset.addModBtn;
+          const name = document.querySelector(`[data-new-mod-input="${cid}"]`)?.value.trim();
+          if (!name) return;
+          const c = courses.find((x) => x.id === cid);
+          if (c) {
+            c.modules = c.modules || [];
+            c.modules.push({ id: generateId(), name });
+            await saveSetting('mastersCatalog', { courses });
+            closeModal();
+            openMastersCatalogModal();
+            renderApp();
+          }
+        });
+      });
+    }
+
+    function openDeliverableModal(deliv) {
+      const courses = state.settings.mastersCatalog.courses || [];
+      const isEdit = Boolean(deliv);
+      const selCourse = courses.find((c) => c.id === (deliv ? deliv.courseId : courses[0].id)) || courses[0];
+      const selModId = deliv ? deliv.moduleId : (selCourse.modules[0]?.id || '');
+
+      openModal(
+        isEdit ? 'Editar Entregable' : 'Nuevo Entregable',
+        `
+          <div class="form-group">
+            <label class="form-label">Nombre del entregable / lectura *</label>
+            <input type="text" id="dTitle" class="input" value="${escapeHtml(deliv?.title || '')}" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Curso</label>
+              <select id="dCourse" class="select">
+                ${courses.map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === selCourse.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Módulo</label>
+              <select id="dModule" class="select">
+                ${(selCourse.modules || []).map((m) => `<option value="${escapeHtml(m.id)}" ${m.id === selModId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Semana (Sprint)</label>
+              <input type="number" id="dWeek" class="input" min="1" value="${escapeHtml(deliv?.weekNumber || 1)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha límite *</label>
+              <input type="date" id="dDue" class="input" value="${escapeHtml(deliv?.dueDate || todayLocalStr())}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prioridad (etiqueta secundaria)</label>
+            <select id="dPriority" class="select">
+              <option value="Alta" ${deliv?.priority === 'Alta' ? 'selected' : ''}>Alta</option>
+              <option value="Media" ${(deliv?.priority || 'Media') === 'Media' ? 'selected' : ''}>Media</option>
+              <option value="Baja" ${deliv?.priority === 'Baja' ? 'selected' : ''}>Baja</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas / Enlaces</label>
+            <textarea id="dNotes" class="textarea" rows="3">${escapeHtml(deliv?.notes || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const title = document.getElementById('dTitle').value.trim();
+          const dueDate = document.getElementById('dDue').value;
+          if (!title || !dueDate) { showToast('Título y fecha son obligatorios.', 'warning'); return false; }
+          const now = nowISO();
+          const item = {
+            id: deliv ? deliv.id : generateId(),
+            courseId: document.getElementById('dCourse').value,
+            moduleId: document.getElementById('dModule').value,
+            weekNumber: Number(document.getElementById('dWeek').value) || 1,
+            title,
+            dueDate,
+            priority: document.getElementById('dPriority').value,
+            completed: deliv ? deliv.completed : false,
+            notes: document.getElementById('dNotes').value,
+            createdAt: deliv ? deliv.createdAt : now,
+            updatedAt: now
+          };
+          if (isEdit) {
+            const idx = state.mastersDeliverables.findIndex((d) => d.id === item.id);
+            if (idx >= 0) state.mastersDeliverables[idx] = item;
+          } else {
+            state.mastersDeliverables.push(item);
+          }
+          await dbPut('masters_deliverables', item);
+          renderApp();
+          showToast('Entregable guardado.', 'success');
+          return true;
+        },
+        isEdit ? { label: 'Eliminar', onClick: () => scheduleSafeDelete('masters_deliverables', 'mastersDeliverables', deliv, deliv.title) } : null
+      );
+
+      document.getElementById('dCourse').addEventListener('change', (e) => {
+        const c = courses.find((x) => x.id === e.target.value);
+        document.getElementById('dModule').innerHTML = (c?.modules || [])
+          .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+      });
+    }
+
+    /* ==========================================================================
+       14. MAIN RENDERER, NAVIGATION & BOOTSTRAP
+       ========================================================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderApp();
+    }
+
+    function renderApp() {
+      const main = document.getElementById('mainContent');
+      if (state.activeTab === 'ai') renderAIModule(main);
+      else if (state.activeTab === 'crm') renderCRMModule(main);
+      else renderMastersModule(main);
+      updateNotificationsUI();
+      updateBackupIndicator();
+    }
+
+    async function bootstrap() {
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('dismissBannerBtn').addEventListener('click', () => {
+        document.getElementById('persistenceBanner').classList.add('hidden');
+      });
+
+      document.getElementById('calendarBtn').addEventListener('click', () => openCalendarModal('export'));
+      document.getElementById('notifBtn').addEventListener('click', () => {
+        document.getElementById('notifPanel').classList.toggle('hidden');
+      });
+      document.getElementById('closeNotifBtn').addEventListener('click', () => {
+        document.getElementById('notifPanel').classList.add('hidden');
+      });
+
+      document.getElementById('clearAllNotifBtn').addEventListener('click', async () => {
+        const raw = computeRawAlerts();
+        const cfg = state.settings.notificationsConfig;
+        const set = new Set(cfg.dismissedIds || []);
+        raw.forEach((a) => set.add(a.id));
+        cfg.dismissedIds = Array.from(set);
+        await saveSetting('notificationsConfig', cfg);
+        updateNotificationsUI();
+        showToast('Notificaciones limpiadas.', 'success');
+      });
+
+      document.getElementById('restoreDismissedBtn').addEventListener('click', async () => {
+        state.settings.notificationsConfig.dismissedIds = [];
+        await saveSetting('notificationsConfig', state.settings.notificationsConfig);
+        updateNotificationsUI();
+        showToast('Notificaciones restauradas.', 'success');
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', openBackupModal);
+      document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+      // Close AI combobox dropdown when tapping outside
+      document.addEventListener('click', (e) => {
+        if (state.ui.aiDropdownOpen && !e.target.closest('#aiComboboxWrap')) {
+          state.ui.aiDropdownOpen = false;
+          document.getElementById('aiDropdownMenu')?.classList.add('hidden');
+        }
+      });
+
+      await initDB();
+      await loadAllData();
+      renderApp();
+
+      checkAndFireOSNotifications();
+      setInterval(checkAndFireOSNotifications, 30 * 60 * 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
