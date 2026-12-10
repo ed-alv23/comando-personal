@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Centro de Comando Personal v2.1</title>
+  <title>Centro de Comando Personal v2.2</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & BASE STYLES (DARK MODE, TOUCH-FIRST >= 44px)
@@ -334,8 +334,11 @@
     .btn-secondary { background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary); }
     .btn-secondary:active { background: var(--bg-surface-elevated); }
     .btn-success { background: var(--success-soft); border-color: var(--success); color: #6EE7B7; }
+    .btn-warning { background: var(--warning-soft); border-color: var(--warning); color: #FDE68A; }
+    .btn-purple { background: var(--purple-soft); border-color: var(--purple); color: #DDD6FE; }
     .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: #FCA5A5; }
     .btn-sm { min-height: 38px; padding: 0 12px; font-size: 13px; }
+    .btn-xs { min-height: 36px; padding: 0 10px; font-size: 12px; border-radius: var(--radius-sm); }
 
     .input, .select, .textarea {
       width: 100%;
@@ -498,14 +501,25 @@
       padding: 10px;
     }
     .kanban-col-header {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 4px 10px 4px;
+      padding: 6px 4px 10px 4px;
       border-bottom: 1px solid var(--border-subtle);
       margin-bottom: 10px;
       font-weight: 700;
       font-size: 14px;
+      text-align: left;
+      min-height: 40px;
+    }
+    .kanban-col.is-collapsed .kanban-col-header {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 4px;
+    }
+    .kanban-col.is-collapsed .kanban-col-body {
+      display: none;
     }
     .col-count {
       background: var(--bg-input);
@@ -630,22 +644,33 @@
     }
     tr:last-child td { border-bottom: none; }
 
-    /* Maestría */
+    /* ==========================================================================
+       4. ESTUDIOS (MAESTRÍA + CURSOS ON-DEMAND / HARVARD HBS)
+       ========================================================================== */
     .upcoming-widget {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 14px;
       margin-bottom: 14px;
+      overflow: hidden;
     }
-    .upcoming-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 10px 0;
+    .upcoming-header-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      background: var(--bg-surface-elevated);
     }
+    .upcoming-body {
+      padding: 12px 14px;
+    }
+
     .deliverable-row {
       display: flex;
       align-items: center;
@@ -657,6 +682,7 @@
       border-radius: var(--radius-md);
       margin-bottom: 8px;
     }
+    .deliverable-row:last-child { margin-bottom: 0; }
     .deliverable-row.urg-red { border-left-color: var(--danger); }
     .deliverable-row.urg-amber { border-left-color: var(--warning); }
     .deliverable-row.urg-green { border-left-color: var(--success); }
@@ -728,10 +754,69 @@
       overflow: hidden;
       flex-shrink: 0;
     }
+    .progress-bar-wide {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
     .progress-fill { height: 100%; background: var(--success); transition: width 0.2s ease; }
+    .progress-fill.accent { background: var(--accent); }
+    .progress-fill.warning { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+
+    /* On-Demand Course Dashboard Card */
+    .pacing-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pacing-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pacing-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .ondemand-mod-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ondemand-mod-card.completed { opacity: 0.65; border-left-color: var(--success); }
+    .ondemand-mod-card.completed .deliv-name { text-decoration: line-through; }
+    .ondemand-mod-card.urg-red { border-left-color: var(--danger); }
+    .ondemand-mod-card.urg-amber { border-left-color: var(--warning); }
+    .ondemand-mod-card.urg-green { border-left-color: var(--success); }
+
+    .section-divider-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 16px 0 10px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
     /* ==========================================================================
-       4. MODALS & NOTIFICATIONS DRAWER
+       5. MODALS & NOTIFICATIONS DRAWER
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -908,15 +993,15 @@
         <div class="brand-icon">⚡</div>
         <div>
           <span>Centro de Comando</span>
-          <span class="hide-portrait" style="color:var(--text-secondary);font-weight:400;font-size:13px;"> · v2.1</span>
+          <span class="hide-portrait" style="color:var(--text-secondary);font-weight:400;font-size:13px;"> · v2.2</span>
         </div>
       </div>
 
       <!-- Landscape Navigation -->
       <nav class="nav-landscape" aria-label="Navegación principal">
-        <button class="nav-btn active" data-tab="ai">🤖 IA & Proyectos</button>
+        <button class="nav-btn active" data-tab="ai">🤖 IA &amp; Proyectos</button>
         <button class="nav-btn" data-tab="crm">🎵 CRM Musical</button>
-        <button class="nav-btn" data-tab="masters">🎓 Maestría</button>
+        <button class="nav-btn" data-tab="masters">🎓 Estudios</button>
       </nav>
 
       <!-- Global Actions -->
@@ -941,9 +1026,9 @@
 
     <!-- Portrait Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navegación móvil">
-      <button class="nav-btn active" data-tab="ai"><span>🤖</span><span>IA & Proy.</span></button>
+      <button class="nav-btn active" data-tab="ai"><span>🤖</span><span>IA &amp; Proy.</span></button>
       <button class="nav-btn" data-tab="crm"><span>🎵</span><span>CRM</span></button>
-      <button class="nav-btn" data-tab="masters"><span>🎓</span><span>Maestría</span></button>
+      <button class="nav-btn" data-tab="masters"><span>🎓</span><span>Estudios</span></button>
     </nav>
   </div>
 
@@ -1108,12 +1193,17 @@
       URL.revokeObjectURL(url);
     }
 
+    function formatHours(h) {
+      const num = Number(h) || 0;
+      return Number.isInteger(num) ? `${num}h` : `${num.toFixed(1)}h`;
+    }
+
     /* ==========================================================================
        3. CONSTANTS & IN-MEMORY STATE MIRROR
        ========================================================================== */
     const DB_NAME = 'PersonalCommandCenterDB';
     const DB_VERSION = 1;
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.2.0';
     const STORES = [
       'ai_projects_tasks',
       'music_contacts',
@@ -1154,6 +1244,7 @@
       settings: {
         activeMasterName: 'Mi Maestría',
         mastersCatalog: { courses: [] },
+        studyCourses: [], // NEW in v2.2: On-Demand / Fixed-Window Courses (stored safely inside app_settings)
         aiProjects: [],
         aiTags: [...DEFAULT_AI_TAGS],
         lastBackupAt: null,
@@ -1162,28 +1253,37 @@
       },
 
       ui: {
+        // AI Module
         activeAiProjectId: 'all',
         aiSearch: '',
         aiSelectedTaskId: null,
         aiDropdownOpen: false,
         aiFilterTags: [],
+        collapsedAiCols: {},
 
+        // CRM Module
         crmView: 'pipeline', // 'pipeline' | 'wide' | 'directory'
         crmSearch: '',
         crmFilterType: 'all',
         crmFilterCountry: 'all',
         crmFilterStage: 'all',
         crmFilterFollowUp: false,
+        collapsedCrmStages: {},
+        collapsedCrmWideCards: {},
 
+        // Estudios Module
+        activeStudyFilter: 'all', // 'all' | 'masters' | <studyCourseId>
+        collapsedUpcoming: false,
         collapsedCourses: {},
-        collapsedModules: {}
+        collapsedModules: {},
+        collapsedStudyCourses: {}
       },
 
       pendingDeletes: new Map()
     };
 
     /* ==========================================================================
-       4. INDEXEDDB LAYER
+       4. INDEXEDDB LAYER (100% BACKWARD COMPATIBLE WITH v2.1)
        ========================================================================== */
     function initDB() {
       return new Promise((resolve) => {
@@ -1319,6 +1419,7 @@
 
       state.settings.activeMasterName = sMap.activeMasterName || 'Mi Maestría';
       state.settings.mastersCatalog = sMap.mastersCatalog || { courses: [] };
+      state.settings.studyCourses = Array.isArray(sMap.studyCourses) ? sMap.studyCourses : [];
       state.settings.aiProjects = Array.isArray(sMap.aiProjects) ? sMap.aiProjects : [];
       state.settings.aiTags = Array.isArray(sMap.aiTags) && sMap.aiTags.length ? sMap.aiTags : [...DEFAULT_AI_TAGS];
       state.settings.lastBackupAt = sMap.lastBackupAt || null;
@@ -1413,12 +1514,12 @@
     }
 
     /* ==========================================================================
-       6. MEJORA 1: INTERACTIVE NOTIFICATIONS (CLEAR + DIRECT ACTIONS)
+       6. INTERACTIVE NOTIFICATIONS (MAESTRÍA + CURSOS ON-DEMAND + CRM)
        ========================================================================== */
     function computeRawAlerts() {
       const alerts = [];
 
-      // Maestría: Amber (3-4d) or Red (<=2d or overdue)
+      // 1. Maestría deliverables (<= 4d)
       state.mastersDeliverables.forEach((d) => {
         if (d.completed) return;
         const left = daysFromToday(d.dueDate);
@@ -1438,7 +1539,50 @@
         }
       });
 
-      // CRM Musical: Follow-up >= 10 days
+      // 2. On-Demand Study Courses (module targetDate <= 4d & course expiration <= 7d)
+      (state.settings.studyCourses || []).forEach((course) => {
+        const expDate = addDaysToLocalDate(course.enrollmentDate, Number(course.windowDays) || 90);
+        const allDone = (course.modules || []).length > 0 && course.modules.every((m) => m.completed);
+
+        if (!allDone && expDate) {
+          const expLeft = daysFromToday(expDate);
+          if (expLeft !== null && expLeft <= 7) {
+            const expText = expLeft < 0
+              ? `Acceso expirado hace ${Math.abs(expLeft)}d`
+              : expLeft === 0 ? 'Acceso expira HOY' : `Acceso expira en ${expLeft} día(s)`;
+            alerts.push({
+              id: `studyexp:${course.id}`,
+              type: 'studyexp',
+              severity: expLeft <= 3 ? 'danger' : 'warning',
+              title: `🏛️ Cierre: ${course.name}`,
+              subtitle: `${expText} · Fecha cierre: ${expDate}`,
+              courseId: course.id
+            });
+          }
+        }
+
+        (course.modules || []).forEach((m) => {
+          if (m.completed || !m.targetDate) return;
+          const left = daysFromToday(m.targetDate);
+          if (left !== null && left <= 4) {
+            const isRed = left <= 2;
+            const timeText = left < 0
+              ? `Meta vencida hace ${Math.abs(left)}d`
+              : left === 0 ? 'Meta HOY' : `Meta en ${left} día(s)`;
+            alerts.push({
+              id: `studymod:${course.id}:${m.id}`,
+              type: 'studymod',
+              severity: isRed ? 'danger' : 'warning',
+              title: `📚 ${m.title}`,
+              subtitle: `${course.shortLabel || course.name} · ${timeText} (${m.targetDate})`,
+              courseId: course.id,
+              modId: m.id
+            });
+          }
+        });
+      });
+
+      // 3. CRM Musical: Follow-up >= 10 days
       state.musicPitches.forEach((p) => {
         if (p.stage === 'Contactado' && !p.replied) {
           const elapsed = daysSince(p.contactDate);
@@ -1497,9 +1641,17 @@
         card.className = 'notif-item';
         card.style.borderLeft = `4px solid ${a.severity === 'danger' ? 'var(--danger)' : 'var(--warning)'}`;
 
-        const actionControls = a.type === 'masters'
-          ? `<button class="btn btn-sm btn-success" data-notif-complete="${escapeHtml(a.itemId)}">✓ Completado</button>`
-          : `
+        let actionControls = '';
+        const gotoTab = (a.type === 'crm') ? 'crm' : 'masters';
+
+        if (a.type === 'masters') {
+          actionControls = `<button class="btn btn-sm btn-success" data-notif-complete="${escapeHtml(a.itemId)}">✓ Completado</button>`;
+        } else if (a.type === 'studymod') {
+          actionControls = `<button class="btn btn-sm btn-success" data-notif-studymod="${escapeHtml(a.courseId)}|${escapeHtml(a.modId)}">✓ Completado</button>`;
+        } else if (a.type === 'studyexp') {
+          actionControls = `<button class="btn btn-sm btn-secondary" data-notif-open-course="${escapeHtml(a.courseId)}">Ver curso</button>`;
+        } else {
+          actionControls = `
             <select class="select" style="min-height:38px;padding:4px 8px;font-size:13px;flex:1;min-width:130px;" data-notif-stage="${escapeHtml(a.itemId)}">
               ${['Contactado', 'En Conversación', 'Feedback', 'Cierre'].map((s) =>
                 `<option value="${s}" ${a.currentStage === s ? 'selected' : ''}>${s}</option>`
@@ -1507,10 +1659,11 @@
             </select>
             <button class="btn btn-sm btn-success" data-notif-replied="${escapeHtml(a.itemId)}">✓ Respondido</button>
           `;
+        }
 
         card.innerHTML = `
           <div class="notif-item-head">
-            <div style="cursor:pointer;flex:1;" data-notif-goto="${escapeHtml(a.type)}">
+            <div style="cursor:pointer;flex:1;" data-notif-goto="${gotoTab}">
               <div style="font-weight:700;font-size:14px;">${escapeHtml(a.title)}</div>
               <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${escapeHtml(a.subtitle)}</div>
             </div>
@@ -1526,6 +1679,14 @@
         el.addEventListener('click', () => {
           document.getElementById('notifPanel').classList.add('hidden');
           switchTab(el.dataset.notifGoto);
+        });
+      });
+
+      list.querySelectorAll('[data-notif-open-course]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('notifPanel').classList.add('hidden');
+          state.ui.activeStudyFilter = btn.dataset.notifOpenCourse;
+          switchTab('masters');
         });
       });
 
@@ -1548,6 +1709,23 @@
             await dbPut('masters_deliverables', d);
             renderApp();
             showToast(`Completado: ${d.title}`, 'success');
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-notif-studymod]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const [cid, mid] = btn.dataset.notifStudymod.split('|');
+          const c = state.settings.studyCourses.find((x) => x.id === cid);
+          const m = c ? (c.modules || []).find((x) => x.id === mid) : null;
+          if (m) {
+            m.completed = true;
+            if ((Number(m.loggedHours) || 0) < (Number(m.estHours) || 0)) {
+              m.loggedHours = Number(m.estHours) || m.loggedHours;
+            }
+            await saveSetting('studyCourses', state.settings.studyCourses);
+            renderApp();
+            showToast(`Completado: ${m.title}`, 'success');
           }
         });
       });
@@ -1604,7 +1782,7 @@
     }
 
     /* ==========================================================================
-       7. MEJORA 2: GOOGLE CALENDAR (.ICS) — SELECTIVE EXPORT & IMPORT
+       7. GOOGLE CALENDAR (.ICS) — SELECTIVE EXPORT (INCLUDES ON-DEMAND) & IMPORT
        ========================================================================== */
     function escapeICS(str) {
       return String(str || '')
@@ -1643,7 +1821,41 @@
         });
       });
 
-      // 2. Open CRM Pitches (not in Cierre) with contactDate -> Follow-up at +10d
+      // 2. On-Demand Study Courses (module targetDates + Day-N Expiration Date)
+      (state.settings.studyCourses || []).forEach((course) => {
+        const label = course.shortLabel || course.name;
+        const winDays = Number(course.windowDays) || 90;
+        const expDate = addDaysToLocalDate(course.enrollmentDate, winDays);
+
+        (course.modules || []).forEach((m) => {
+          if (m.completed || !m.targetDate) return;
+          const desc = [
+            `Curso: ${course.name} (${course.provider || 'On-Demand'})`,
+            `Carga estimada: ${formatHours(m.estHours)} · Registrado: ${formatHours(m.loggedHours)}`,
+            m.notes ? `Notas: ${m.notes}` : ''
+          ].filter(Boolean).join('\n');
+
+          items.push({
+            id: `study-${course.id}-mod-${m.id}`,
+            source: label,
+            title: `[${label}] ${m.title}`,
+            date: m.targetDate,
+            description: desc
+          });
+        });
+
+        if (expDate) {
+          items.push({
+            id: `study-${course.id}-exp`,
+            source: label,
+            title: `[${label}] ⚠️ Cierre de acceso (Día ${winDays})`,
+            date: expDate,
+            description: `Fecha límite estricta de acceso (${winDays} días desde ${course.enrollmentDate}) para ${course.name}.`
+          });
+        }
+      });
+
+      // 3. Open CRM Pitches (not in Cierre) with contactDate -> Follow-up at +10d
       state.musicPitches.forEach((p) => {
         if (p.stage === 'Cierre' || !p.contactDate) return;
         const c = state.musicContacts.find((x) => x.id === p.contactId);
@@ -1670,7 +1882,6 @@
     }
 
     function parseICSContent(text) {
-      // Unfold folded lines (RFC 5545)
       const unfolded = text.replace(/\r?\n[ \t]/g, '');
       const lines = unfolded.split(/\r?\n/);
       const events = [];
@@ -1712,7 +1923,7 @@
       const renderExportTab = () => `
         <div class="header-row" style="justify-content:space-between;">
           <div style="font-size:13px;color:var(--text-secondary);">
-            Elige qué ítems abiertos incluir en el archivo <code>.ics</code>. Los ya exportados aparecen desmarcados para evitar duplicados.
+            Elige qué ítems abiertos incluir en el archivo <code>.ics</code> (Maestría, Cursos On-Demand y CRM). Los ya exportados aparecen desmarcados.
           </div>
           <div class="header-row">
             <button type="button" class="btn btn-sm btn-secondary" id="calSelNewBtn">Solo nuevos</button>
@@ -1752,10 +1963,10 @@
             <label class="form-label">2. Destino de importación</label>
             <select id="icsDestType" class="select">
               <option value="masters">🎓 Maestría (Entregables)</option>
-              <option value="ai">🤖 IA & Proyectos (Tarjetas)</option>
+              <option value="ai">🤖 IA &amp; Proyectos (Tarjetas)</option>
             </select>
           </div>
-          <div class="form-group" id="icsAiProjWrap" class="hidden">
+          <div class="form-group hidden" id="icsAiProjWrap">
             <label class="form-label">Proyecto IA</label>
             <select id="icsAiProj" class="select">
               ${activeProjects.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}
@@ -1820,7 +2031,7 @@
           const lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//CentroDeComandoPersonal//v2.1//ES',
+            'PRODID:-//CentroDeComandoPersonal//v2.2//ES',
             'CALSCALE:GREGORIAN'
           ];
 
@@ -1950,7 +2161,7 @@
     }
 
     /* ==========================================================================
-       8. BACKUP JSON (EXPORT + DUAL-MODE IMPORT)
+       8. BACKUP JSON (EXPORT + DUAL-MODE IMPORT, 100% RETROCOMPATIBLE)
        ========================================================================== */
     function updateBackupIndicator() {
       const btn = document.getElementById('backupBtn');
@@ -2025,6 +2236,15 @@
       state.musicPitches = await mergeCol('music_pitches', state.musicPitches, data.stores.music_pitches);
       state.mastersDeliverables = await mergeCol('masters_deliverables', state.mastersDeliverables, data.stores.masters_deliverables);
 
+      // Merge studyCourses from app_settings if present (retrocompatible with v2.1 backups)
+      const incSettings = data.stores.app_settings || [];
+      const incStudy = incSettings.find((s) => s.key === 'studyCourses');
+      if (incStudy && Array.isArray(incStudy.value)) {
+        const cMap = new Map((state.settings.studyCourses || []).map((c) => [c.id, c]));
+        incStudy.value.forEach((c) => { if (c && c.id && !cMap.has(c.id)) cMap.set(c.id, c); });
+        await saveSetting('studyCourses', Array.from(cMap.values()));
+      }
+
       renderApp();
       showToast('Fusión inteligente (Merge) completada.', 'success');
       return true;
@@ -2088,7 +2308,6 @@
       const course = state.settings.mastersCatalog.courses[0];
       const mod = course.modules[0];
 
-      // Demo AI Tasks
       const t1 = {
         id: generateId(), projectId: proj.id, title: 'Shader estilizado de agua en Godot 4',
         tags: ['Videojuegos', 'Godot 4', 'IA / Prompts'], status: 'in_progress',
@@ -2105,7 +2324,6 @@
       await dbPut('ai_projects_tasks', t1);
       await dbPut('ai_projects_tasks', t2);
 
-      // Demo CRM Contacts & Pitches (including >= 10d follow-up)
       const c1 = {
         id: generateId(), contactName: 'Lukas Weber', entityType: 'Sello Discográfico',
         organization: 'Berlin Bassline Records', email: 'demos@berlinbass.example',
@@ -2139,26 +2357,21 @@
       await dbPut('music_pitches', p1);
       await dbPut('music_pitches', p2);
 
-      // Demo Maestría Deliverables (Red, Amber, Green)
       const d1 = {
         id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 1,
         title: 'Ensayo crítico sobre Arquitectura de Datos', dueDate: addDaysToLocalDate(todayLocalStr(), 1),
-        priority: 'Alta', completed: false, notes: 'Revisar rubrica PDF.', createdAt: now, updatedAt: now
+        priority: 'Alta', completed: false, notes: 'Revisar rúbrica PDF.', createdAt: now, updatedAt: now
       };
       const d2 = {
         id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 1,
         title: 'Lectura obligatoria Capítulo 3', dueDate: addDaysToLocalDate(todayLocalStr(), 4),
         priority: 'Media', completed: false, notes: '', createdAt: now, updatedAt: now
       };
-      const d3 = {
-        id: generateId(), courseId: course.id, moduleId: mod.id, weekNumber: 2,
-        title: 'Prototipo práctico de evaluación', dueDate: addDaysToLocalDate(todayLocalStr(), 6),
-        priority: 'Baja', completed: false, notes: '', createdAt: now, updatedAt: now
-      };
-      state.mastersDeliverables.push(d1, d2, d3);
+      state.mastersDeliverables.push(d1, d2);
       await dbPut('masters_deliverables', d1);
       await dbPut('masters_deliverables', d2);
-      await dbPut('masters_deliverables', d3);
+
+      if (!hasHarvardCourse()) await seedHarvardHBSCourse(true);
 
       renderApp();
       showToast('Datos demo cargados en los 3 módulos.', 'success');
@@ -2182,7 +2395,7 @@
           </label>
           ${!isSecure ? `
             <div style="font-size:12px;color:#FDE68A;background:var(--warning-soft);padding:8px 10px;border-radius:8px;">
-              Deshabilitado en origen no seguro (<code>file://</code>). Las alertas internas (🔔) funcionan normalmente. Para notificaciones nativas de Android, sirve el archivo en <code>http://localhost</code> o <code>https://</code>.
+              Deshabilitado en origen no seguro (<code>file://</code>). Las alertas internas (🔔) funcionan normalmente. En GitHub Pages (<code>https://</code>) sí puedes activarlas.
             </div>
           ` : `
             <div style="font-size:12px;color:var(--text-secondary);">Chequeo automático cada 30 min (máximo 1 notificación por ítem al día).</div>
@@ -2191,7 +2404,7 @@
 
         <div class="card" style="background:var(--bg-input);">
           <div style="font-weight:700;">Datos de Prueba</div>
-          <div style="font-size:13px;color:var(--text-secondary);">Carga ejemplos en IA, CRM Musical (con Follow-up) y Maestría (con semáforo) para probar todas las funciones al instante.</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Carga ejemplos en IA, CRM Musical, Maestría y Harvard HBS para probar todas las funciones al instante.</div>
           <button type="button" class="btn btn-secondary" id="loadDemoBtn">✨ Cargar datos demo</button>
         </div>
       `, 'Guardar', async () => {
@@ -2261,7 +2474,7 @@
     }
 
     /* ==========================================================================
-       11. MEJORA 4: MÓDULO 1 (IA & PROYECTOS DIGITALES + COMBOBOX DINÁMICO)
+       11. MÓDULO 1: IA & PROYECTOS DIGITALES (+ COLLAPSE/EXPAND ALL)
        ========================================================================== */
     function getAISearchDropdownOptions(projectTasks, query) {
       const q = (query || '').trim().toLowerCase();
@@ -2273,12 +2486,8 @@
         const titleHit = !q || (t.title || '').toLowerCase().includes(q);
         const logHit = t.ai_log && t.ai_log.trim() && (!q || t.ai_log.toLowerCase().includes(q));
 
-        if (titleHit) {
-          titleMatches.push({ task: t, colLabel });
-        }
-        if (logHit) {
-          logMatches.push({ task: t, colLabel, snippet: t.ai_log.trim().slice(0, 90) });
-        }
+        if (titleHit) titleMatches.push({ task: t, colLabel });
+        if (logHit) logMatches.push({ task: t, colLabel, snippet: t.ai_log.trim().slice(0, 90) });
       });
 
       return { titleMatches, logMatches };
@@ -2317,10 +2526,11 @@
             </select>
             <button class="btn btn-secondary" id="manageAiProjectsBtn">Proyectos</button>
             <button class="btn btn-secondary" id="manageAiTagsBtn">Etiquetas</button>
+            <button class="btn btn-secondary btn-sm" id="aiCollapseAllBtn" title="Contraer columnas">⊟ Contraer</button>
+            <button class="btn btn-secondary btn-sm" id="aiExpandAllBtn" title="Expandir columnas">⊞ Expandir</button>
             <button class="btn btn-primary" id="newAiTaskBtn">+ Nueva Tarjeta</button>
           </div>
 
-          <!-- Dynamic Searchable Combobox -->
           <div class="header-row">
             <div class="combobox-wrap" id="aiComboboxWrap">
               <div class="combobox-field">
@@ -2383,13 +2593,14 @@
             const colTasks = filteredTasks
               .filter((t) => t.status === col.id)
               .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+            const isColCollapsed = Boolean(state.ui.collapsedAiCols[col.id]);
 
             return `
-              <div class="kanban-col" data-col-idx="${colIdx}">
-                <div class="kanban-col-header">
-                  <span>${escapeHtml(col.label)}</span>
+              <div class="kanban-col ${isColCollapsed ? 'is-collapsed' : ''}" data-col-idx="${colIdx}">
+                <button type="button" class="kanban-col-header" data-toggle-ai-col="${col.id}">
+                  <span>${isColCollapsed ? '▶' : '▼'} ${escapeHtml(col.label)}</span>
                   <span class="col-count">${colTasks.length}</span>
-                </div>
+                </button>
                 <div class="kanban-col-body">
                   ${colTasks.length === 0 ? '<div class="empty-state">Sin tarjetas</div>' : colTasks.map((t) => renderAICard(t, colIdx)).join('')}
                 </div>
@@ -2404,6 +2615,22 @@
         state.ui.activeAiProjectId = e.target.value;
         state.ui.aiSelectedTaskId = null;
         renderApp();
+      });
+
+      document.getElementById('aiCollapseAllBtn').addEventListener('click', () => {
+        AI_COLUMNS.forEach((c) => { state.ui.collapsedAiCols[c.id] = true; });
+        renderApp();
+      });
+      document.getElementById('aiExpandAllBtn').addEventListener('click', () => {
+        state.ui.collapsedAiCols = {};
+        renderApp();
+      });
+      container.querySelectorAll('[data-toggle-ai-col]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.toggleAiCol;
+          state.ui.collapsedAiCols[cid] = !state.ui.collapsedAiCols[cid];
+          renderApp();
+        });
       });
 
       const searchInput = document.getElementById('aiSearchInput');
@@ -2736,7 +2963,7 @@
     }
 
     /* ==========================================================================
-       12. MEJORA 3: MÓDULO 2 (CRM MUSICAL — FILTROS CON VISTA AMPLIA + ISO PAÍSES)
+       12. MÓDULO 2: CRM MUSICAL (+ COLLAPSE/EXPAND ALL)
        ========================================================================== */
     function getPitchCountForContact(contactId) {
       return state.musicPitches.filter((p) => p.contactId === contactId).length;
@@ -2816,7 +3043,6 @@
         return true;
       });
 
-      // Auto-display Wide Filtered View when any filter is active (unless user explicitly chose directory)
       const effectiveView = (filtersActive && state.ui.crmView === 'pipeline') ? 'wide' : state.ui.crmView;
 
       container.innerHTML = `
@@ -2835,6 +3061,8 @@
             <button class="btn ${effectiveView === 'pipeline' ? 'btn-primary' : 'btn-secondary'}" id="crmViewPipelineBtn">Pipeline</button>
             <button class="btn ${effectiveView === 'wide' ? 'btn-primary' : 'btn-secondary'}" id="crmViewWideBtn">Vista Amplia</button>
             <button class="btn ${effectiveView === 'directory' ? 'btn-primary' : 'btn-secondary'}" id="crmViewDirBtn">Stakeholders (${state.musicContacts.length})</button>
+            <button class="btn btn-secondary btn-sm" id="crmCollapseAllBtn" title="Contraer secciones">⊟ Contraer</button>
+            <button class="btn btn-secondary btn-sm" id="crmExpandAllBtn" title="Expandir secciones">⊞ Expandir</button>
             <button class="btn btn-secondary" id="newContactBtn">+ Contacto</button>
             <button class="btn btn-primary" id="newPitchBtn">+ Nuevo Pitch</button>
             <button class="btn btn-secondary" id="exportCsvBtn">📊 CSV</button>
@@ -2879,6 +3107,33 @@
       document.getElementById('newPitchBtn').addEventListener('click', () => openPitchModal(null, null));
       document.getElementById('exportCsvBtn').addEventListener('click', exportCRMToCSV);
       document.getElementById('kpiFollowUpCard').addEventListener('click', () => { state.ui.crmFilterFollowUp = !state.ui.crmFilterFollowUp; renderApp(); });
+
+      document.getElementById('crmCollapseAllBtn').addEventListener('click', () => {
+        CRM_STAGES.forEach((s) => { state.ui.collapsedCrmStages[s] = true; });
+        filteredPitches.forEach((p) => { state.ui.collapsedCrmWideCards[p.id] = true; });
+        renderApp();
+      });
+      document.getElementById('crmExpandAllBtn').addEventListener('click', () => {
+        state.ui.collapsedCrmStages = {};
+        state.ui.collapsedCrmWideCards = {};
+        renderApp();
+      });
+
+      container.querySelectorAll('[data-toggle-crm-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = btn.dataset.toggleCrmStage;
+          state.ui.collapsedCrmStages[st] = !state.ui.collapsedCrmStages[st];
+          renderApp();
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-wide-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.toggleWideCard;
+          state.ui.collapsedCrmWideCards[pid] = !state.ui.collapsedCrmWideCards[pid];
+          renderApp();
+        });
+      });
 
       document.getElementById('crmSearchInput').addEventListener('input', (e) => {
         state.ui.crmSearch = e.target.value;
@@ -2949,6 +3204,7 @@
             const ordinal = getPitchOrdinalForContact(p);
             const elapsed = daysSince(p.contactDate);
             const followUp = isPitchFollowUpDue(p);
+            const isCollapsed = Boolean(state.ui.collapsedCrmWideCards[p.id]);
             return `
               <article class="card" style="gap:10px;">
                 <div class="header-row" style="justify-content:space-between;">
@@ -2959,6 +3215,7 @@
                     ${followUp ? `<span class="tag tag-warning">⏰ Follow-up · ${elapsed}d</span>` : ''}
                     ${p.outcome ? `<span class="tag ${p.outcome === 'Rechazado' ? 'tag-danger' : 'tag-success'}">${escapeHtml(p.outcome)}</span>` : ''}
                   </div>
+                  <button type="button" class="btn btn-xs btn-secondary" data-toggle-wide-card="${escapeHtml(p.id)}">${isCollapsed ? '▶' : '▼'}</button>
                 </div>
                 <div>
                   <div class="card-title" style="font-size:17px;">${escapeHtml(p.itemName)}</div>
@@ -2967,20 +3224,22 @@
                     ${c?.country ? `<span>· 🌍 ${escapeHtml(c.country)}</span>` : ''}
                   </div>
                 </div>
-                <div class="card-meta" style="font-size:13px;">
-                  <span>📅 Enviado: ${escapeHtml(p.contactDate || '—')}</span>
-                  <span>· Respuesta: <strong>${p.replied ? 'Sí' : 'No'}</strong></span>
-                  ${isValidHttpUrl(p.directLink) ? `<a href="${escapeHtml(p.directLink)}" target="_blank" rel="noopener noreferrer">· 🔗 Abrir enlace</a>` : ''}
-                </div>
-                ${p.feedback ? `<div style="background:var(--bg-input);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Feedback:</strong> ${escapeHtml(p.feedback)}</div>` : ''}
-                ${p.aiLearnings ? `<div style="background:var(--purple-soft);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Aprendizajes IA:</strong> ${escapeHtml(p.aiLearnings)}</div>` : ''}
-                <div class="card-controls">
-                  <select class="select" data-pitch-stage-select="${escapeHtml(p.id)}" aria-label="Etapa">
-                    ${CRM_STAGES.map((s) => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
-                  </select>
-                  <button class="btn btn-sm btn-secondary" data-pitch-edit="${escapeHtml(p.id)}">Editar</button>
-                  ${c ? `<button class="btn btn-sm btn-primary" data-contact-new-pitch="${escapeHtml(c.id)}">+ Pitch</button>` : ''}
-                </div>
+                ${isCollapsed ? '' : `
+                  <div class="card-meta" style="font-size:13px;">
+                    <span>📅 Enviado: ${escapeHtml(p.contactDate || '—')}</span>
+                    <span>· Respuesta: <strong>${p.replied ? 'Sí' : 'No'}</strong></span>
+                    ${isValidHttpUrl(p.directLink) ? `<a href="${escapeHtml(p.directLink)}" target="_blank" rel="noopener noreferrer">· 🔗 Abrir enlace</a>` : ''}
+                  </div>
+                  ${p.feedback ? `<div style="background:var(--bg-input);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Feedback:</strong> ${escapeHtml(p.feedback)}</div>` : ''}
+                  ${p.aiLearnings ? `<div style="background:var(--purple-soft);padding:8px 10px;border-radius:8px;font-size:13px;"><strong>Aprendizajes IA:</strong> ${escapeHtml(p.aiLearnings)}</div>` : ''}
+                  <div class="card-controls">
+                    <select class="select" data-pitch-stage-select="${escapeHtml(p.id)}" aria-label="Etapa">
+                      ${CRM_STAGES.map((s) => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                    <button class="btn btn-sm btn-secondary" data-pitch-edit="${escapeHtml(p.id)}">Editar</button>
+                    ${c ? `<button class="btn btn-sm btn-primary" data-contact-new-pitch="${escapeHtml(c.id)}">+ Pitch</button>` : ''}
+                  </div>
+                `}
               </article>
             `;
           }).join('')}
@@ -3007,12 +3266,14 @@
             const fullIdx = CRM_STAGES.indexOf(stage);
             const prev = fullIdx > 0 ? CRM_STAGES[fullIdx - 1] : null;
             const next = fullIdx < CRM_STAGES.length - 1 ? CRM_STAGES[fullIdx + 1] : null;
+            const isColCollapsed = Boolean(state.ui.collapsedCrmStages[stage]);
+
             return `
-              <div class="kanban-col" data-stage-idx="${idx}">
-                <div class="kanban-col-header">
-                  <span>${stage}</span>
+              <div class="kanban-col ${isColCollapsed ? 'is-collapsed' : ''}" data-stage-idx="${idx}">
+                <button type="button" class="kanban-col-header" data-toggle-crm-stage="${escapeHtml(stage)}">
+                  <span>${isColCollapsed ? '▶' : '▼'} ${stage}</span>
                   <span class="col-count">${list.length}</span>
-                </div>
+                </button>
                 <div class="kanban-col-body">
                   ${list.length === 0 ? '<div class="empty-state">Sin pitches</div>' : list.map((p) => {
                     const c = state.musicContacts.find((x) => x.id === p.contactId);
@@ -3109,7 +3370,7 @@
         `
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Nombre del contacto / A&R *</label>
+              <label class="form-label">Nombre del contacto / A&amp;R *</label>
               <input type="text" id="cName" class="input" value="${escapeHtml(contact?.contactName || '')}" />
             </div>
             <div class="form-group">
@@ -3360,8 +3621,93 @@
     }
 
     /* ==========================================================================
-       13. MÓDULO 3: MAESTRÍA (GESTIÓN ACADÉMICA POR SPRINTS)
+       13. MÓDULO 3: ESTUDIOS (MAESTRÍA + CURSOS ON-DEMAND / HARVARD HBS)
        ========================================================================== */
+    function hasHarvardCourse() {
+      return (state.settings.studyCourses || []).some((c) =>
+        (c.name || '').toLowerCase().includes('agentic ai') || (c.shortLabel || '').toLowerCase().includes('harvard')
+      );
+    }
+
+    async function seedHarvardHBSCourse(silent = false) {
+      if (hasHarvardCourse()) {
+        if (!silent) showToast('El curso de Harvard HBS ya está cargado.', 'warning');
+        return;
+      }
+      const harvard = {
+        id: generateId(),
+        name: 'Designing Organizations for Agentic AI',
+        shortLabel: '🏛️ Harvard HBS',
+        provider: 'Harvard Business School Online',
+        enrollmentDate: '2026-12-10',
+        windowDays: 90,
+        notes: 'Estrategia Front-Loading: Módulos 1 y 2 antes del 10 ene (2.5–3 h/sem). Módulos 3 y 4 en paralelo con Maestría (1.5–2 h/sem).',
+        modules: [
+          { id: generateId(), title: 'Módulo 1: El cambio agéntico', estHours: 5, loggedHours: 0, targetDate: '2026-12-23', completed: false, notes: 'Fase Buffer (pre-Maestría)' },
+          { id: generateId(), title: 'Módulo 2: Rediseño organizacional', estHours: 6, loggedHours: 0, targetDate: '2027-01-10', completed: false, notes: 'Completar 50% antes de inicio de Maestría' },
+          { id: generateId(), title: 'Módulo 3: Creación de valor', estHours: 6, loggedHours: 0, targetDate: '2027-02-10', completed: false, notes: 'Fase Traslape con Maestría' },
+          { id: generateId(), title: 'Módulo 4: Control y dependencia', estHours: 6, loggedHours: 0, targetDate: '2027-03-05', completed: false, notes: '5 días de buffer antes del cierre (día 90)' }
+        ]
+      };
+      state.settings.studyCourses.push(harvard);
+      await saveSetting('studyCourses', state.settings.studyCourses);
+      if (!silent) {
+        state.ui.activeStudyFilter = harvard.id;
+        renderApp();
+        showToast('Curso Harvard HBS precargado con sus 4 módulos.', 'success');
+      }
+    }
+
+    function computeCoursePacing(course) {
+      const winDays = Math.max(1, Number(course.windowDays) || 90);
+      const expDate = addDaysToLocalDate(course.enrollmentDate, winDays);
+      const elapsedRaw = daysSince(course.enrollmentDate);
+      const elapsedDays = elapsedRaw === null ? 0 : Math.max(0, Math.min(winDays, elapsedRaw));
+      const daysLeft = expDate ? daysFromToday(expDate) : null;
+      const timePct = Math.round((elapsedDays / winDays) * 100);
+
+      const mods = course.modules || [];
+      const totalEst = mods.reduce((s, m) => s + (Number(m.estHours) || 0), 0);
+      const totalLogged = mods.reduce((s, m) => s + (Number(m.loggedHours) || 0), 0);
+      const doneMods = mods.filter((m) => m.completed).length;
+
+      let progressPct = 0;
+      if (totalEst > 0) {
+        progressPct = Math.min(100, Math.round((totalLogged / totalEst) * 100));
+      } else if (mods.length > 0) {
+        progressPct = Math.round((doneMods / mods.length) * 100);
+      }
+
+      // Traffic light: Verde (en ritmo / adelantado), Amarillo (ligero atraso), Rojo (riesgo)
+      let statusLabel = 'En ritmo / Adelantado';
+      let statusTag = 'tag-success';
+      let barCls = '';
+      if (progressPct >= 100) {
+        statusLabel = 'Completado';
+        statusTag = 'tag-success';
+      } else if (daysLeft !== null && daysLeft < 0) {
+        statusLabel = 'Acceso expirado';
+        statusTag = 'tag-danger';
+        barCls = 'danger';
+      } else {
+        const gap = timePct - progressPct;
+        if (gap <= 5) {
+          statusLabel = 'En ritmo / Adelantado';
+          statusTag = 'tag-success';
+        } else if (gap <= 18) {
+          statusLabel = 'Ligero atraso';
+          statusTag = 'tag-warning';
+          barCls = 'warning';
+        } else {
+          statusLabel = 'Riesgo antes del cierre';
+          statusTag = 'tag-danger';
+          barCls = 'danger';
+        }
+      }
+
+      return { winDays, expDate, elapsedDays, daysLeft, timePct, totalEst, totalLogged, doneMods, totalMods: mods.length, progressPct, statusLabel, statusTag, barCls };
+    }
+
     function getDeliverableUrgency(dueDate, completed) {
       if (completed) return { cls: '', badge: 'Completado', tagCls: 'tag-success' };
       const left = daysFromToday(dueDate);
@@ -3375,101 +3721,345 @@
 
     function renderMastersModule(container) {
       const courses = state.settings.mastersCatalog.courses || [];
-      const upcoming = state.mastersDeliverables
-        .filter((d) => !d.completed && daysFromToday(d.dueDate) !== null && daysFromToday(d.dueDate) <= 7)
-        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+      const studyCourses = state.settings.studyCourses || [];
+
+      // Validate activeStudyFilter
+      if (
+        state.ui.activeStudyFilter !== 'all' &&
+        state.ui.activeStudyFilter !== 'masters' &&
+        !studyCourses.some((c) => c.id === state.ui.activeStudyFilter)
+      ) {
+        state.ui.activeStudyFilter = 'all';
+      }
+      const filter = state.ui.activeStudyFilter;
+      const showMasters = filter === 'all' || filter === 'masters';
+      const visibleStudyCourses = filter === 'all'
+        ? studyCourses
+        : filter === 'masters'
+          ? []
+          : studyCourses.filter((c) => c.id === filter);
+
+      // Build unified upcoming items (<= 14 days for On-Demand overlap visibility, <= 7 days for Maestría)
+      const unifiedUpcoming = [];
+      if (showMasters) {
+        state.mastersDeliverables.forEach((d) => {
+          if (d.completed) return;
+          const left = daysFromToday(d.dueDate);
+          if (left !== null && left <= 7) {
+            const c = courses.find((x) => x.id === d.courseId);
+            const m = c ? (c.modules || []).find((x) => x.id === d.moduleId) : null;
+            unifiedUpcoming.push({
+              kind: 'masters',
+              date: d.dueDate,
+              title: d.title,
+              source: '🎓 Maestría',
+              context: [c?.name, m?.name, `Sem. ${d.weekNumber}`].filter(Boolean).join(' · '),
+              priority: d.priority || 'Media',
+              id: d.id,
+              completed: false
+            });
+          }
+        });
+      }
+      visibleStudyCourses.forEach((sc) => {
+        const label = sc.shortLabel || sc.name;
+        const p = computeCoursePacing(sc);
+        (sc.modules || []).forEach((m) => {
+          if (m.completed || !m.targetDate) return;
+          const left = daysFromToday(m.targetDate);
+          if (left !== null && left <= 14) {
+            unifiedUpcoming.push({
+              kind: 'studymod',
+              date: m.targetDate,
+              title: m.title,
+              source: label,
+              context: `${formatHours(m.loggedHours)} / ${formatHours(m.estHours)}`,
+              courseId: sc.id,
+              modId: m.id,
+              completed: false
+            });
+          }
+        });
+        if (p.expDate && p.progressPct < 100 && p.daysLeft !== null && p.daysLeft <= 14) {
+          unifiedUpcoming.push({
+            kind: 'studyexp',
+            date: p.expDate,
+            title: `⚠️ Cierre de acceso (Día ${p.winDays})`,
+            source: label,
+            context: sc.name,
+            courseId: sc.id,
+            completed: false
+          });
+        }
+      });
+      unifiedUpcoming.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const isUpcomingCollapsed = Boolean(state.ui.collapsedUpcoming);
 
       container.innerHTML = `
         <section class="module-header">
           <div class="header-row" style="justify-content:space-between;">
             <div>
-              <div style="font-size:12px;color:var(--text-secondary);">Maestría Activa</div>
-              <div style="font-size:18px;font-weight:800;">🎓 ${escapeHtml(state.settings.activeMasterName)}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Gestión Académica Multi-Programa</div>
+              <div style="font-size:18px;font-weight:800;">🎓 Estudios &amp; Cursos</div>
             </div>
             <div class="header-row">
-              <button class="btn btn-secondary" id="manageCatalogBtn">📚 Cursos / Módulos</button>
-              <button class="btn btn-primary" id="newDeliverableBtn">+ Entregable</button>
+              ${!hasHarvardCourse() ? `<button class="btn btn-purple btn-sm" id="seedHarvardBtn">+ Precargar Harvard HBS</button>` : ''}
+              <button class="btn btn-secondary btn-sm" id="newStudyCourseBtn">+ Nuevo Curso</button>
+              <button class="btn btn-secondary btn-sm" id="studiesCollapseAllBtn" title="Contraer todo">⊟ Contraer</button>
+              <button class="btn btn-secondary btn-sm" id="studiesExpandAllBtn" title="Expandir todo">⊞ Expandir</button>
+              <button class="btn btn-secondary btn-sm" id="manageCatalogBtn">📚 Catálogo Maestría</button>
+              <button class="btn btn-primary btn-sm" id="newDeliverableBtn">+ Entregable</button>
             </div>
+          </div>
+
+          <!-- Sub-tabs: Todos | Maestría | Cursos On-Demand -->
+          <div class="pill-bar">
+            <button class="pill ${filter === 'all' ? 'active' : ''}" data-study-filter="all">📋 Todos</button>
+            <button class="pill ${filter === 'masters' ? 'active' : ''}" data-study-filter="masters">🎓 ${escapeHtml(state.settings.activeMasterName)}</button>
+            ${studyCourses.map((sc) => `
+              <button class="pill ${filter === sc.id ? 'active' : ''}" data-study-filter="${escapeHtml(sc.id)}">${escapeHtml(sc.shortLabel || sc.name)}</button>
+            `).join('')}
           </div>
         </section>
 
+        <!-- Unified Upcoming Deadlines Widget -->
         <section class="upcoming-widget">
-          <h3 class="upcoming-title">
-            <span>⏳ Próximos Vencimientos (≤ 7 días)</span>
-            <span class="col-count">${upcoming.length}</span>
-          </h3>
-          ${upcoming.length === 0 ? '<div class="empty-state">No tienes entregables pendientes para los próximos 7 días.</div>' : upcoming.map((d) => renderDeliverableRow(d, true)).join('')}
-        </section>
-
-        <section>
-          ${courses.map((course) => {
-            const isCourseCollapsed = Boolean(state.ui.collapsedCourses[course.id]);
-            const courseDelivs = state.mastersDeliverables.filter((d) => d.courseId === course.id);
-            const coursePct = courseDelivs.length ? Math.round((courseDelivs.filter((d) => d.completed).length / courseDelivs.length) * 100) : 0;
-
-            return `
-              <div class="accordion-group">
-                <button class="accordion-header" data-toggle-course="${escapeHtml(course.id)}">
-                  <span>${isCourseCollapsed ? '▶' : '▼'} ${escapeHtml(course.name)}</span>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="font-size:12px;color:var(--text-secondary);">${coursePct}%</span>
-                    <div class="progress-bar"><div class="progress-fill" style="width:${coursePct}%;"></div></div>
-                  </div>
-                </button>
-                <div class="accordion-body ${isCourseCollapsed ? 'collapsed' : ''}">
-                  ${(course.modules || []).map((mod) => {
-                    const isModCollapsed = Boolean(state.ui.collapsedModules[mod.id]);
-                    const modDelivs = state.mastersDeliverables.filter((d) => d.moduleId === mod.id);
-                    const modDone = modDelivs.filter((d) => d.completed).length;
-                    const modPct = modDelivs.length ? Math.round((modDone / modDelivs.length) * 100) : 0;
-
-                    const weekMap = new Map();
-                    modDelivs.forEach((d) => {
-                      const wk = String(d.weekNumber || '1');
-                      if (!weekMap.has(wk)) weekMap.set(wk, []);
-                      weekMap.get(wk).push(d);
-                    });
-                    const weeks = Array.from(weekMap.keys()).sort((a, b) => Number(a) - Number(b));
-
+          <button type="button" class="upcoming-header-btn" id="toggleUpcomingBtn">
+            <span>${isUpcomingCollapsed ? '▶' : '▼'} ⏳ Próximos Vencimientos y Metas</span>
+            <span class="col-count">${unifiedUpcoming.length}</span>
+          </button>
+          <div class="upcoming-body ${isUpcomingCollapsed ? 'hidden' : ''}">
+            ${unifiedUpcoming.length === 0
+              ? '<div class="empty-state" style="padding:12px;">No tienes vencimientos ni metas próximas en esta vista.</div>'
+              : unifiedUpcoming.map((u) => {
+                  const urg = getDeliverableUrgency(u.date, false);
+                  if (u.kind === 'masters') {
                     return `
-                      <div class="module-block">
-                        <button class="module-block-header" data-toggle-mod="${escapeHtml(mod.id)}">
-                          <span>${isModCollapsed ? '▸' : '▾'} ${escapeHtml(mod.name)}</span>
-                          <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-size:12px;color:var(--text-secondary);">${modDone}/${modDelivs.length} (${modPct}%)</span>
-                            <div class="progress-bar"><div class="progress-fill" style="width:${modPct}%;"></div></div>
+                      <div class="deliverable-row ${urg.cls}">
+                        <input type="checkbox" class="touch-check" data-deliv-check="${escapeHtml(u.id)}" />
+                        <div style="flex:1;cursor:pointer;" data-deliv-edit="${escapeHtml(u.id)}">
+                          <div class="deliv-name" style="font-weight:600;">${escapeHtml(u.title)}</div>
+                          <div class="card-meta" style="margin-top:3px;">
+                            <span class="tag tag-accent">${escapeHtml(u.source)}</span>
+                            <span class="tag ${urg.tagCls}">${escapeHtml(urg.badge)}</span>
+                            <span>${escapeHtml(u.context)}</span>
                           </div>
-                        </button>
-                        <div class="${isModCollapsed ? 'hidden' : ''}">
-                          ${weeks.length === 0 ? '<div class="empty-state" style="padding:12px;">Sin entregables.</div>' : weeks.map((wk) => {
-                            const wkItems = weekMap.get(wk).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
-                            const wkPct = Math.round((wkItems.filter((x) => x.completed).length / wkItems.length) * 100);
-                            return `
-                              <div class="week-block">
-                                <div class="week-header">
-                                  <span>Semana ${escapeHtml(wk)}</span>
-                                  <div style="display:flex;align-items:center;gap:8px;">
-                                    <span>${wkPct}%</span>
-                                    <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:${wkPct}%;"></div></div>
-                                  </div>
-                                </div>
-                                ${wkItems.map((d) => renderDeliverableRow(d, false)).join('')}
-                              </div>
-                            `;
-                          }).join('')}
                         </div>
                       </div>
                     `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
+                  }
+                  if (u.kind === 'studymod') {
+                    return `
+                      <div class="deliverable-row ${urg.cls}">
+                        <input type="checkbox" class="touch-check" data-studymod-check="${escapeHtml(u.courseId)}|${escapeHtml(u.modId)}" />
+                        <div style="flex:1;">
+                          <div class="deliv-name" style="font-weight:600;">${escapeHtml(u.title)}</div>
+                          <div class="card-meta" style="margin-top:3px;">
+                            <span class="tag tag-purple">${escapeHtml(u.source)}</span>
+                            <span class="tag ${urg.tagCls}">${escapeHtml(urg.badge)}</span>
+                            <span>⏱ ${escapeHtml(u.context)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="deliverable-row ${urg.cls}">
+                      <div style="flex:1;">
+                        <div style="font-weight:700;">${escapeHtml(u.title)}</div>
+                        <div class="card-meta" style="margin-top:3px;">
+                          <span class="tag tag-purple">${escapeHtml(u.source)}</span>
+                          <span class="tag ${urg.tagCls}">${escapeHtml(urg.badge)}</span>
+                          <span>${escapeHtml(u.context)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+          </div>
         </section>
+
+        <!-- ON-DEMAND / FIXED-WINDOW COURSES SECTION -->
+        ${visibleStudyCourses.length > 0 ? `
+          <div class="section-divider-title">
+            <span>🏛️ Cursos On-Demand / Ventana Fija (${visibleStudyCourses.length})</span>
+          </div>
+          ${visibleStudyCourses.map((sc) => renderOnDemandCourseCard(sc)).join('')}
+        ` : ''}
+
+        <!-- MAESTRÍA (SPRINTS) SECTION -->
+        ${showMasters ? `
+          <div class="section-divider-title">
+            <span>🎓 ${escapeHtml(state.settings.activeMasterName)} (Sprints)</span>
+          </div>
+          <section>
+            ${courses.map((course) => {
+              const isCourseCollapsed = Boolean(state.ui.collapsedCourses[course.id]);
+              const courseDelivs = state.mastersDeliverables.filter((d) => d.courseId === course.id);
+              const coursePct = courseDelivs.length ? Math.round((courseDelivs.filter((d) => d.completed).length / courseDelivs.length) * 100) : 0;
+
+              return `
+                <div class="accordion-group">
+                  <button class="accordion-header" data-toggle-course="${escapeHtml(course.id)}">
+                    <span>${isCourseCollapsed ? '▶' : '▼'} ${escapeHtml(course.name)}</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span style="font-size:12px;color:var(--text-secondary);">${coursePct}%</span>
+                      <div class="progress-bar"><div class="progress-fill" style="width:${coursePct}%;"></div></div>
+                    </div>
+                  </button>
+                  <div class="accordion-body ${isCourseCollapsed ? 'collapsed' : ''}">
+                    ${(course.modules || []).map((mod) => {
+                      const isModCollapsed = Boolean(state.ui.collapsedModules[mod.id]);
+                      const modDelivs = state.mastersDeliverables.filter((d) => d.moduleId === mod.id);
+                      const modDone = modDelivs.filter((d) => d.completed).length;
+                      const modPct = modDelivs.length ? Math.round((modDone / modDelivs.length) * 100) : 0;
+
+                      const weekMap = new Map();
+                      modDelivs.forEach((d) => {
+                        const wk = String(d.weekNumber || '1');
+                        if (!weekMap.has(wk)) weekMap.set(wk, []);
+                        weekMap.get(wk).push(d);
+                      });
+                      const weeks = Array.from(weekMap.keys()).sort((a, b) => Number(a) - Number(b));
+
+                      return `
+                        <div class="module-block">
+                          <button class="module-block-header" data-toggle-mod="${escapeHtml(mod.id)}">
+                            <span>${isModCollapsed ? '▸' : '▾'} ${escapeHtml(mod.name)}</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                              <span style="font-size:12px;color:var(--text-secondary);">${modDone}/${modDelivs.length} (${modPct}%)</span>
+                              <div class="progress-bar"><div class="progress-fill" style="width:${modPct}%;"></div></div>
+                            </div>
+                          </button>
+                          <div class="${isModCollapsed ? 'hidden' : ''}">
+                            ${weeks.length === 0 ? '<div class="empty-state" style="padding:12px;">Sin entregables.</div>' : weeks.map((wk) => {
+                              const wkItems = weekMap.get(wk).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+                              const wkPct = Math.round((wkItems.filter((x) => x.completed).length / wkItems.length) * 100);
+                              return `
+                                <div class="week-block">
+                                  <div class="week-header">
+                                    <span>Semana ${escapeHtml(wk)}</span>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                      <span>${wkPct}%</span>
+                                      <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:${wkPct}%;"></div></div>
+                                    </div>
+                                  </div>
+                                  ${wkItems.map((d) => renderDeliverableRow(d, false)).join('')}
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        ` : ''}
       `;
 
+      // Bind Estudios events
+      document.getElementById('seedHarvardBtn')?.addEventListener('click', () => seedHarvardHBSCourse(false));
+      document.getElementById('newStudyCourseBtn').addEventListener('click', () => openStudyCourseModal(null));
       document.getElementById('manageCatalogBtn').addEventListener('click', openMastersCatalogModal);
       document.getElementById('newDeliverableBtn').addEventListener('click', () => openDeliverableModal(null));
+
+      document.getElementById('toggleUpcomingBtn').addEventListener('click', () => {
+        state.ui.collapsedUpcoming = !state.ui.collapsedUpcoming;
+        renderApp();
+      });
+
+      document.getElementById('studiesCollapseAllBtn').addEventListener('click', () => {
+        state.ui.collapsedUpcoming = true;
+        courses.forEach((c) => {
+          state.ui.collapsedCourses[c.id] = true;
+          (c.modules || []).forEach((m) => { state.ui.collapsedModules[m.id] = true; });
+        });
+        studyCourses.forEach((sc) => { state.ui.collapsedStudyCourses[sc.id] = true; });
+        renderApp();
+      });
+
+      document.getElementById('studiesExpandAllBtn').addEventListener('click', () => {
+        state.ui.collapsedUpcoming = false;
+        state.ui.collapsedCourses = {};
+        state.ui.collapsedModules = {};
+        state.ui.collapsedStudyCourses = {};
+        renderApp();
+      });
+
+      container.querySelectorAll('[data-study-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ui.activeStudyFilter = btn.dataset.studyFilter;
+          renderApp();
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-study-course]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleStudyCourse;
+          state.ui.collapsedStudyCourses[id] = !state.ui.collapsedStudyCourses[id];
+          renderApp();
+        });
+      });
+
+      container.querySelectorAll('[data-edit-study-course]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const sc = studyCourses.find((x) => x.id === btn.dataset.editStudyCourse);
+          if (sc) openStudyCourseModal(sc);
+        });
+      });
+
+      container.querySelectorAll('[data-add-study-mod]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const sc = studyCourses.find((x) => x.id === btn.dataset.addStudyMod);
+          if (sc) openStudyModuleModal(sc, null);
+        });
+      });
+
+      container.querySelectorAll('[data-edit-study-mod]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const [cid, mid] = el.dataset.editStudyMod.split('|');
+          const sc = studyCourses.find((x) => x.id === cid);
+          const m = sc ? (sc.modules || []).find((x) => x.id === mid) : null;
+          if (sc && m) openStudyModuleModal(sc, m);
+        });
+      });
+
+      container.querySelectorAll('[data-log-hours]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const [cid, mid, deltaStr] = btn.dataset.logHours.split('|');
+          const delta = Number(deltaStr);
+          const sc = studyCourses.find((x) => x.id === cid);
+          const m = sc ? (sc.modules || []).find((x) => x.id === mid) : null;
+          if (m) {
+            m.loggedHours = Math.max(0, Math.round(((Number(m.loggedHours) || 0) + delta) * 10) / 10);
+            if (m.estHours > 0 && m.loggedHours >= m.estHours) m.completed = true;
+            await saveSetting('studyCourses', state.settings.studyCourses);
+            renderApp();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-studymod-check]').forEach((chk) => {
+        chk.addEventListener('change', async () => {
+          const [cid, mid] = chk.dataset.studymodCheck.split('|');
+          const sc = studyCourses.find((x) => x.id === cid);
+          const m = sc ? (sc.modules || []).find((x) => x.id === mid) : null;
+          if (m) {
+            m.completed = chk.checked;
+            if (m.completed && (Number(m.loggedHours) || 0) < (Number(m.estHours) || 0)) {
+              m.loggedHours = Number(m.estHours) || m.loggedHours;
+            }
+            await saveSetting('studyCourses', state.settings.studyCourses);
+            renderApp();
+          }
+        });
+      });
 
       container.querySelectorAll('[data-toggle-course]').forEach((btn) => {
         btn.addEventListener('click', () => { state.ui.collapsedCourses[btn.dataset.toggleCourse] = !state.ui.collapsedCourses[btn.dataset.toggleCourse]; renderApp(); });
@@ -3494,6 +4084,259 @@
           if (item) openDeliverableModal(item);
         });
       });
+    }
+
+    function renderOnDemandCourseCard(sc) {
+      const isCollapsed = Boolean(state.ui.collapsedStudyCourses[sc.id]);
+      const p = computeCoursePacing(sc);
+      const daysLeftText = p.daysLeft === null
+        ? 'Sin fecha'
+        : p.daysLeft < 0
+          ? `Expirado hace ${Math.abs(p.daysLeft)}d`
+          : `${p.daysLeft} día(s) restantes`;
+
+      return `
+        <div class="accordion-group">
+          <button type="button" class="accordion-header" data-toggle-study-course="${escapeHtml(sc.id)}">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <span>${isCollapsed ? '▶' : '▼'} ${escapeHtml(sc.name)}</span>
+              <span style="font-size:12px;font-weight:400;color:var(--text-secondary);">
+                ${escapeHtml(sc.provider || 'Curso On-Demand')} · ${formatHours(p.totalLogged)} / ${formatHours(p.totalEst)} (${p.progressPct}%)
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="tag ${p.statusTag}">${escapeHtml(p.statusLabel)}</span>
+              <span class="tag ${p.daysLeft !== null && p.daysLeft <= 7 ? 'tag-danger' : 'tag-accent'}">⏳ ${escapeHtml(daysLeftText)}</span>
+            </div>
+          </button>
+
+          <div class="accordion-body ${isCollapsed ? 'collapsed' : ''}">
+            <!-- 90-Day Window & Pacing Dashboard -->
+            <div class="pacing-box">
+              <div class="header-row" style="justify-content:space-between;">
+                <div class="card-meta" style="font-size:13px;">
+                  <span>📅 Inscripción: <strong>${escapeHtml(sc.enrollmentDate || '—')}</strong></span>
+                  <span>· 🔒 Cierre (+${p.winDays}d): <strong>${escapeHtml(p.expDate || '—')}</strong></span>
+                </div>
+                <div class="header-row">
+                  <button type="button" class="btn btn-xs btn-secondary" data-edit-study-course="${escapeHtml(sc.id)}">✏️ Editar curso / fechas</button>
+                  <button type="button" class="btn btn-xs btn-primary" data-add-study-mod="${escapeHtml(sc.id)}">+ Módulo</button>
+                </div>
+              </div>
+
+              <div class="pacing-row">
+                <div class="pacing-labels">
+                  <span>⏱ Tiempo transcurrido (${p.elapsedDays}/${p.winDays} días)</span>
+                  <strong>${p.timePct}%</strong>
+                </div>
+                <div class="progress-bar-wide">
+                  <div class="progress-fill accent" style="width:${p.timePct}%;"></div>
+                </div>
+              </div>
+
+              <div class="pacing-row">
+                <div class="pacing-labels">
+                  <span>📈 Progreso completado (${formatHours(p.totalLogged)} / ${formatHours(p.totalEst)} · ${p.doneMods}/${p.totalMods} mód.)</span>
+                  <strong>${p.progressPct}%</strong>
+                </div>
+                <div class="progress-bar-wide">
+                  <div class="progress-fill ${p.barCls}" style="width:${p.progressPct}%;"></div>
+                </div>
+              </div>
+
+              ${sc.notes ? `<div style="font-size:12px;color:var(--text-secondary);border-top:1px solid var(--border-subtle);padding-top:8px;">${escapeHtml(sc.notes)}</div>` : ''}
+            </div>
+
+            <!-- Modules List with Quick Hours Logging -->
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${(sc.modules || []).length === 0 ? '<div class="empty-state">Sin módulos aún. Toca "+ Módulo" para agregar.</div>' : (sc.modules || []).map((m) => {
+                const urg = getDeliverableUrgency(m.targetDate, m.completed);
+                const mEst = Number(m.estHours) || 0;
+                const mLog = Number(m.loggedHours) || 0;
+                const mPct = mEst > 0 ? Math.min(100, Math.round((mLog / mEst) * 100)) : (m.completed ? 100 : 0);
+
+                return `
+                  <div class="ondemand-mod-card ${urg.cls} ${m.completed ? 'completed' : ''}">
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                      <input type="checkbox" class="touch-check" data-studymod-check="${escapeHtml(sc.id)}|${escapeHtml(m.id)}" ${m.completed ? 'checked' : ''} />
+                      <div style="flex:1;cursor:pointer;" data-edit-study-mod="${escapeHtml(sc.id)}|${escapeHtml(m.id)}">
+                        <div class="deliv-name" style="font-weight:700;font-size:14px;">${escapeHtml(m.title)}</div>
+                        <div class="card-meta" style="margin-top:3px;">
+                          <span class="tag ${urg.tagCls}">🎯 ${escapeHtml(urg.badge)}</span>
+                          <span class="tag tag-accent">⏱ ${formatHours(mLog)} / ${formatHours(mEst)} (${mPct}%)</span>
+                          ${m.notes ? `<span>${escapeHtml(m.notes)}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="header-row" style="justify-content:space-between;padding-top:6px;border-top:1px solid rgba(51,65,85,0.5);">
+                      <div class="progress-bar" style="flex:1;max-width:180px;"><div class="progress-fill" style="width:${mPct}%;"></div></div>
+                      <div class="header-row" style="gap:6px;">
+                        <button type="button" class="btn btn-xs btn-secondary" data-log-hours="${escapeHtml(sc.id)}|${escapeHtml(m.id)}|-0.5">-30m</button>
+                        <button type="button" class="btn btn-xs btn-success" data-log-hours="${escapeHtml(sc.id)}|${escapeHtml(m.id)}|0.5">+30m</button>
+                        <button type="button" class="btn btn-xs btn-primary" data-log-hours="${escapeHtml(sc.id)}|${escapeHtml(m.id)}|1">+1h</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openStudyCourseModal(course) {
+      const isEdit = Boolean(course);
+      openModal(
+        isEdit ? 'Editar Curso On-Demand' : 'Nuevo Curso Externo / On-Demand',
+        `
+          <div class="form-group">
+            <label class="form-label">Nombre del curso *</label>
+            <input type="text" id="scName" class="input" value="${escapeHtml(course?.name || '')}" placeholder="Ej. Designing Organizations for Agentic AI" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Institución / Proveedor</label>
+              <input type="text" id="scProvider" class="input" value="${escapeHtml(course?.provider || '')}" placeholder="Ej. Harvard Business School Online" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Etiqueta corta (pestaña)</label>
+              <input type="text" id="scShort" class="input" value="${escapeHtml(course?.shortLabel || '')}" placeholder="Ej. 🏛️ Harvard HBS" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Fecha de inscripción *</label>
+              <input type="date" id="scEnroll" class="input" value="${escapeHtml(course?.enrollmentDate || todayLocalStr())}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ventana de acceso (días) *</label>
+              <input type="number" id="scWindow" class="input" min="1" value="${escapeHtml(course?.windowDays || 90)}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estrategia / Notas del curso</label>
+            <textarea id="scNotes" class="textarea" rows="3">${escapeHtml(course?.notes || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const name = document.getElementById('scName').value.trim();
+          const enrollmentDate = document.getElementById('scEnroll').value;
+          const windowDays = Math.max(1, Number(document.getElementById('scWindow').value) || 90);
+          if (!name || !enrollmentDate) { showToast('Nombre y fecha de inscripción son obligatorios.', 'warning'); return false; }
+
+          const provider = document.getElementById('scProvider').value.trim();
+          const shortLabel = document.getElementById('scShort').value.trim() || `📚 ${name.slice(0, 18)}`;
+          const notes = document.getElementById('scNotes').value;
+
+          if (isEdit) {
+            course.name = name;
+            course.provider = provider;
+            course.shortLabel = shortLabel;
+            course.enrollmentDate = enrollmentDate;
+            course.windowDays = windowDays;
+            course.notes = notes;
+          } else {
+            const newCourse = {
+              id: generateId(),
+              name,
+              provider,
+              shortLabel,
+              enrollmentDate,
+              windowDays,
+              notes,
+              modules: [
+                { id: generateId(), title: 'Módulo 1', estHours: 4, loggedHours: 0, targetDate: addDaysToLocalDate(enrollmentDate, 14) || enrollmentDate, completed: false, notes: '' }
+              ]
+            };
+            state.settings.studyCourses.push(newCourse);
+            state.ui.activeStudyFilter = newCourse.id;
+          }
+
+          await saveSetting('studyCourses', state.settings.studyCourses);
+          renderApp();
+          showToast('Curso guardado.', 'success');
+          return true;
+        },
+        isEdit ? {
+          label: 'Eliminar curso',
+          onClick: async () => {
+            state.settings.studyCourses = state.settings.studyCourses.filter((x) => x.id !== course.id);
+            if (state.ui.activeStudyFilter === course.id) state.ui.activeStudyFilter = 'all';
+            await saveSetting('studyCourses', state.settings.studyCourses);
+            renderApp();
+            showToast(`Curso eliminado: ${course.name}`, 'danger');
+          }
+        } : null
+      );
+    }
+
+    function openStudyModuleModal(course, mod) {
+      const isEdit = Boolean(mod);
+      openModal(
+        isEdit ? 'Editar Módulo' : `Nuevo Módulo · ${course.shortLabel || course.name}`,
+        `
+          <div class="form-group">
+            <label class="form-label">Nombre del módulo *</label>
+            <input type="text" id="smTitle" class="input" value="${escapeHtml(mod?.title || '')}" placeholder="Ej. Módulo 1: El cambio agéntico" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Horas estimadas</label>
+              <input type="number" id="smEst" class="input" min="0" step="0.5" value="${escapeHtml(mod?.estHours ?? 5)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Horas registradas</label>
+              <input type="number" id="smLogged" class="input" min="0" step="0.5" value="${escapeHtml(mod?.loggedHours ?? 0)}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha meta sugerida</label>
+            <input type="date" id="smTarget" class="input" value="${escapeHtml(mod?.targetDate || todayLocalStr())}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notas / Subtareas</label>
+            <textarea id="smNotes" class="textarea" rows="3">${escapeHtml(mod?.notes || '')}</textarea>
+          </div>
+        `,
+        'Guardar',
+        async () => {
+          const title = document.getElementById('smTitle').value.trim();
+          if (!title) { showToast('El nombre del módulo es obligatorio.', 'warning'); return false; }
+          const estHours = Math.max(0, Number(document.getElementById('smEst').value) || 0);
+          const loggedHours = Math.max(0, Number(document.getElementById('smLogged').value) || 0);
+          const targetDate = document.getElementById('smTarget').value;
+          const notes = document.getElementById('smNotes').value;
+
+          if (isEdit) {
+            mod.title = title;
+            mod.estHours = estHours;
+            mod.loggedHours = loggedHours;
+            mod.targetDate = targetDate;
+            mod.notes = notes;
+          } else {
+            course.modules = course.modules || [];
+            course.modules.push({
+              id: generateId(), title, estHours, loggedHours, targetDate, completed: false, notes
+            });
+          }
+
+          await saveSetting('studyCourses', state.settings.studyCourses);
+          renderApp();
+          showToast('Módulo guardado.', 'success');
+          return true;
+        },
+        isEdit ? {
+          label: 'Eliminar',
+          onClick: async () => {
+            course.modules = (course.modules || []).filter((x) => x.id !== mod.id);
+            await saveSetting('studyCourses', state.settings.studyCourses);
+            renderApp();
+            showToast(`Módulo eliminado: ${mod.title}`, 'danger');
+          }
+        } : null
+      );
     }
 
     function renderDeliverableRow(d, showContext) {
@@ -3521,7 +4364,7 @@
 
     function openMastersCatalogModal() {
       const courses = state.settings.mastersCatalog.courses || [];
-      openModal('📚 Cursos y Módulos', `
+      openModal('📚 Cursos y Módulos (Maestría)', `
         <div class="header-row">
           <input type="text" id="newCourseName" class="input grow" placeholder="Nombre del nuevo curso..." />
           <button type="button" class="btn btn-primary" id="addCourseBtn">+ Curso</button>
@@ -3592,7 +4435,7 @@
       const selModId = deliv ? deliv.moduleId : (selCourse.modules[0]?.id || '');
 
       openModal(
-        isEdit ? 'Editar Entregable' : 'Nuevo Entregable',
+        isEdit ? 'Editar Entregable (Maestría)' : 'Nuevo Entregable (Maestría)',
         `
           <div class="form-group">
             <label class="form-label">Nombre del entregable / lectura *</label>
@@ -3737,7 +4580,6 @@
         if (e.target.id === 'modalBackdrop') closeModal();
       });
 
-      // Close AI combobox dropdown when tapping outside
       document.addEventListener('click', (e) => {
         if (state.ui.aiDropdownOpen && !e.target.closest('#aiComboboxWrap')) {
           state.ui.aiDropdownOpen = false;
